@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>British Way English Academy — Multi-Branch Audit, Performance & Strategic Control Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1"></script>
+<style>
+:root{
+ --navy:#0d1b3e;--navy2:#13255c;--navy3:#1b3378;--red:#c8102e;--gold:#d4a017;
+ --bg:#f2f4f8;--card:#ffffff;--txt:#1c2333;--mut:#67718a;--line:#e3e7f0;
+ --green:#1e8e4e;--greenbg:#e5f5ec;--amber:#b97b0a;--amberbg:#fdf3df;--redbg:#fde8ec;
+ --blue:#2456c4;--bluebg:#e8eefc;--radius:10px;--shadow:0 1px 3px rgba(13,27,62,.08),0 4px 14px rgba(13,27,62,.05);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:14px;line-height:1.45}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:13px;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--txt);width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(36,86,196,.35);border-color:var(--blue)}
+label{font-size:11.5px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;display:block;margin-bottom:4px}
+.app{display:flex;min-height:100vh}
+/* ---------- SIDEBAR ---------- */
+.sidebar{width:232px;background:linear-gradient(180deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;position:fixed;top:0;bottom:0;left:0;z-index:40;display:flex;flex-direction:column;transition:transform .25s}
+.brand{padding:18px 16px 14px;border-bottom:1px solid rgba(255,255,255,.12)}
+.brand .logo{display:flex;align-items:center;gap:10px}
+.brand .crest{width:38px;height:38px;border-radius:8px;background:var(--red);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;letter-spacing:.5px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.brand h1{font-size:14.5px;line-height:1.2;font-weight:700}
+.brand small{display:block;font-size:10px;color:rgba(255,255,255,.55);letter-spacing:1.2px;text-transform:uppercase;margin-top:2px}
+.nav{flex:1;overflow-y:auto;padding:10px 8px}
+.nav-sec{font-size:9.5px;letter-spacing:1.4px;text-transform:uppercase;color:rgba(255,255,255,.4);padding:12px 10px 4px}
+.nav a{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:7px;color:rgba(255,255,255,.82);text-decoration:none;font-size:13px;margin:1px 0;transition:background .15s}
+.nav a:hover{background:rgba(255,255,255,.08)}
+.nav a.active{background:var(--red);color:#fff;font-weight:600}
+.nav a .ic{width:17px;text-align:center;font-size:14px;opacity:.9}
+.nav a .cnt{margin-left:auto;background:rgba(255,255,255,.15);font-size:10.5px;padding:1px 7px;border-radius:9px}
+.sb-foot{padding:10px 14px;border-top:1px solid rgba(255,255,255,.12);font-size:10.5px;color:rgba(255,255,255,.45)}
+/* ---------- MAIN ---------- */
+.main{flex:1;margin-left:232px;display:flex;flex-direction:column;min-width:0}
+.topbar{background:var(--card);border-bottom:1px solid var(--line);padding:10px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:30}
+.topbar .ttl{font-weight:700;font-size:15px;margin-right:auto}
+.hamb{display:none;background:none;border:1px solid var(--line);border-radius:6px;padding:5px 9px;font-size:16px}
+.ctl{display:flex;align-items:center;gap:6px}
+.ctl select{width:auto;min-width:130px}
+.chipbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{background:var(--bluebg);color:var(--blue);border-radius:12px;padding:2px 10px;font-size:11.5px;font-weight:600}
+.content{padding:20px;max-width:1500px;width:100%;margin:0 auto}
+.page{display:none}.page.active{display:block}
+.page-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.page-h h2{font-size:20px;font-weight:750;color:var(--navy)}
+.page-h p{color:var(--mut);font-size:13px;margin-top:3px;max-width:760px}
+/* ---------- CARDS/KPI ---------- */
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border-radius:var(--radius);padding:13px 15px;box-shadow:var(--shadow);border-left:4px solid transparent}
+.kpi .l{font-size:10.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;font-weight:650}
+.kpi .v{font-size:23px;font-weight:780;margin-top:2px;color:var(--navy)}
+.kpi .s{font-size:11px;color:var(--mut);margin-top:2px}
+.kpi.red{border-left-color:var(--red)}.kpi.red .v{color:var(--red)}
+.kpi.amber{border-left-color:var(--gold)}.kpi.amber .v{color:var(--amber)}
+.kpi.green{border-left-color:var(--green)}.kpi.green .v{color:var(--green)}
+.kpi.blue{border-left-color:var(--blue)}
+.grid{display:grid;gap:14px;margin-bottom:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(380px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card{background:var(--card);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
+.card h3{font-size:13.5px;font-weight:700;color:var(--navy);margin-bottom:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h3 .rt{margin-left:auto;font-weight:400;font-size:11px;color:var(--mut)}
+.ch-wrap{position:relative;height:270px}
+.ch-wrap.tall{height:330px}.ch-wrap.short{height:210px}
+/* ---------- TABLES ---------- */
+.tbl-wrap{overflow-x:auto;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+thead th{text-align:left;padding:8px 10px;border-bottom:2px solid var(--line);color:var(--mut);font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;cursor:pointer;user-select:none;background:#fafbfd}
+thead th:hover{color:var(--navy)}
+tbody td{padding:8px 10px;border-bottom:1px solid #f0f2f7;vertical-align:top}
+tbody tr:hover{background:#f7f9fd}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;padding:2px 9px;border-radius:11px;font-size:10.5px;font-weight:700;white-space:nowrap}
+.b-high{background:var(--redbg);color:var(--red)}.b-med{background:var(--amberbg);color:var(--amber)}.b-low{background:var(--bluebg);color:var(--blue)}
+.b-open{background:var(--redbg);color:var(--red)}.b-prog{background:var(--amberbg);color:var(--amber)}.b-pend{background:#efe7fb;color:#6d3fc0}
+.b-res{background:var(--greenbg);color:var(--green)}.b-reop{background:#fce4d6;color:#b4451f}
+.b-grey{background:#eef0f5;color:var(--mut)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:baseline}
+.dot.g{background:var(--green)}.dot.y{background:var(--gold)}.dot.r{background:var(--red)}
+.tl-pill{display:inline-flex;align-items:center;padding:2px 10px 2px 6px;border-radius:11px;font-size:10.5px;font-weight:700}
+.tl-pill.g{background:var(--greenbg);color:var(--green)}.tl-pill.y{background:var(--amberbg);color:var(--amber)}.tl-pill.r{background:var(--redbg);color:var(--red)}
+.bar-bg{background:#eef0f5;border-radius:5px;height:8px;min-width:60px;overflow:hidden}
+.bar-fg{height:100%;border-radius:5px}
+/* ---------- BUTTONS ---------- */
+.btn{border:none;border-radius:7px;padding:8px 14px;font-size:12.5px;font-weight:650;display:inline-flex;align-items:center;gap:6px;transition:filter .15s}
+.btn:hover{filter:brightness(1.08)}
+.btn-p{background:var(--navy3);color:#fff}
+.btn-r{background:var(--red);color:#fff}
+.btn-o{background:#fff;color:var(--navy3);border:1px solid var(--line)}
+.btn-g{background:var(--green);color:#fff}
+.btn-sm{padding:4px 9px;font-size:11px;border-radius:5px}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+/* ---------- FILTERS ---------- */
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;background:var(--card);border-radius:var(--radius);padding:12px 14px;box-shadow:var(--shadow);margin-bottom:14px}
+.filters .fg{min-width:130px;flex:0 1 auto}
+.filters .fg.grow{flex:1 1 190px}
+/* ---------- ALERTS ---------- */
+.alert{display:flex;gap:10px;padding:10px 13px;border-radius:8px;margin-bottom:8px;font-size:12.5px;align-items:flex-start}
+.alert .aic{font-size:15px;line-height:1.2}
+.alert.crit{background:var(--redbg);color:#8c1023}.alert.warn{background:var(--amberbg);color:#7c5405}.alert.info{background:var(--bluebg);color:#173a86}
+.alert b{display:block;font-size:12.5px}
+.alert small{opacity:.85}
+/* ---------- MODAL ---------- */
+.modal-bg{position:fixed;inset:0;background:rgba(13,27,62,.55);z-index:90;display:none;align-items:flex-start;justify-content:center;padding:4vh 14px;overflow-y:auto}
+.modal-bg.open{display:flex}
+.modal{background:#fff;border-radius:12px;width:100%;max-width:640px;padding:22px;box-shadow:0 18px 60px rgba(0,0,0,.35);animation:pop .18s ease-out}
+.modal.wide{max-width:860px}
+@keyframes pop{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+.modal h3{font-size:16px;color:var(--navy);margin-bottom:14px}
+.frm{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.frm .full{grid-column:1/-1}
+.m-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+/* ---------- TOAST ---------- */
+#toasts{position:fixed;bottom:18px;right:18px;z-index:120;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--navy);color:#fff;padding:11px 16px;border-radius:8px;font-size:13px;box-shadow:0 6px 22px rgba(0,0,0,.3);animation:pop .2s;max-width:340px}
+.toast.ok{border-left:4px solid var(--green)}.toast.err{border-left:4px solid var(--red)}.toast.wrn{border-left:4px solid var(--gold)}
+/* ---------- MISC ---------- */
+.note{font-size:11.5px;color:var(--mut);background:#fafbfd;border:1px dashed var(--line);border-radius:7px;padding:8px 11px;margin-top:10px}
+.tag-est{background:#efe7fb;color:#6d3fc0;font-size:9.5px;font-weight:800;letter-spacing:.6px;padding:2px 7px;border-radius:4px;text-transform:uppercase}
+.tag-act{background:var(--greenbg);color:var(--green);font-size:9.5px;font-weight:800;letter-spacing:.6px;padding:2px 7px;border-radius:4px;text-transform:uppercase}
+.empty{padding:26px;text-align:center;color:var(--mut);font-size:13px}
+.empty .big{font-size:26px;display:block;margin-bottom:6px}
+.rowact{white-space:nowrap}
+.lnk{color:var(--blue);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.hm{display:inline-block;min-width:34px;text-align:center;border-radius:5px;padding:3px 5px;font-size:11px;font-weight:700}
+.funnel-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.funnel-row .fl{width:90px;font-size:11.5px;color:var(--mut);font-weight:650;text-align:right}
+.funnel-row .fbar{height:26px;border-radius:5px;color:#fff;font-size:11.5px;font-weight:700;display:flex;align-items:center;padding:0 9px;min-width:36px}
+.slider-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.slider-row label{margin:0;flex:0 0 190px;text-transform:none;font-size:12px;letter-spacing:0}
+.slider-row input[type=range]{flex:1;padding:0}
+.slider-row .sv{width:64px;text-align:right;font-weight:700;font-size:12.5px;color:var(--navy)}
+.scen{border-radius:9px;padding:13px;border:1px solid var(--line)}
+.scen h4{font-size:12px;margin-bottom:8px}
+.scen .sv2{font-size:19px;font-weight:780}
+.scen ul{list-style:none;font-size:11.5px;color:var(--mut);margin-top:6px}
+.scen ul li{display:flex;justify-content:space-between;padding:2px 0}
+.locked{filter:blur(4px);pointer-events:none;user-select:none}
+.lock-note{background:var(--amberbg);color:#7c5405;padding:9px 13px;border-radius:8px;font-size:12.5px;margin-bottom:12px}
+@media print{
+ .sidebar,.topbar,.filters,.btn,.no-print,#toasts{display:none!important}
+ .main{margin:0}.content{padding:0;max-width:none}
+ .card,.kpi{box-shadow:none;border:1px solid #ccc;break-inside:avoid}
+ body{background:#fff}
+}
+@media (max-width:920px){
+ .sidebar{transform:translateX(-100%)}
+ .sidebar.open{transform:none}
+ .main{margin-left:0}
+ .hamb{display:block}
+ .frm{grid-template-columns:1fr}
+ .kpis{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<!-- ============ SIDEBAR ============ -->
+<aside class="sidebar" id="sidebar">
+ <div class="brand">
+  <div class="logo">
+   <div class="crest">BW</div>
+   <div><h1>British Way<br>English Academy</h1><small>Group Control Centre</small></div>
+  </div>
+ </div>
+ <nav class="nav" id="nav">
+  <div class="nav-sec">Overview</div>
+  <a href="#exec" data-page="exec"><span class="ic">◈</span>Executive Dashboard</a>
+  <a href="#branches" data-page="branches"><span class="ic">🏢</span>Branch Management</a>
+  <div class="nav-sec">Operations</div>
+  <a href="#audit" data-page="audit"><span class="ic">🛡</span>Audit &amp; Corrective Actions <span class="cnt" id="nav-cnt-audit"></span></a>
+  <a href="#students" data-page="students"><span class="ic">🎓</span>Students &amp; Retention</a>
+  <a href="#finance" data-page="finance"><span class="ic">₨</span>Finance &amp; Collections</a>
+  <a href="#sales" data-page="sales"><span class="ic">📈</span>Sales &amp; Admissions</a>
+  <a href="#hr" data-page="hr"><span class="ic">👥</span>Staff &amp; HR</a>
+  <a href="#facilities" data-page="facilities"><span class="ic">🛠</span>Security &amp; Facilities</a>
+  <div class="nav-sec">Intelligence</div>
+  <a href="#forecast" data-page="forecast"><span class="ic">🔮</span>Forecast &amp; Scenarios</a>
+  <a href="#reports" data-page="reports"><span class="ic">📄</span>Reports &amp; Export</a>
+  <a href="#trail" data-page="trail"><span class="ic">🧾</span>Audit Trail</a>
+ </nav>
+ <div class="sb-foot">Internal Audit Division · Demo build seeded from 12 branch audit reports · LKR</div>
+</aside>
+
+<!-- ============ MAIN ============ -->
+<div class="main">
+ <div class="topbar">
+  <button class="hamb" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+  <span class="ttl" id="topbar-title">Executive Dashboard</span>
+  <div class="ctl"><label style="margin:0">View</label>
+   <select id="sel-scope" onchange="App.setScope(this.value)"></select>
+  </div>
+  <div class="ctl"><label style="margin:0">Role</label>
+   <select id="sel-role" onchange="App.setRole(this.value)"></select>
+  </div>
+  <button class="btn btn-o btn-sm no-print" onclick="App.resetData()" title="Restore the original dataset extracted from the audit reports">⟲ Reset demo data</button>
+ </div>
+ <div class="content" id="content">
+
+  <!-- ====== PAGE: EXECUTIVE ====== -->
+  <section class="page" id="page-exec">
+   <div class="page-h"><div><h2>Group Executive Dashboard</h2>
+    <p>Consolidated position across all branches, compiled from the Internal Audit Division's branch reports. Figures marked <span class="tag-act">Actual</span> come directly from audit evidence; anything modelled is marked <span class="tag-est">Estimate</span>.</p></div>
+    <button class="btn btn-p no-print" onclick="Report.quick('board')">📄 Board summary</button></div>
+   <div class="kpis" id="exec-kpis"></div>
+   <div class="grid g2">
+    <div class="card"><h3>Audit findings by branch <span class="rt">risk-stacked</span></h3><div class="ch-wrap"><canvas id="ch-findings"></canvas></div></div>
+    <div class="card"><h3>Group risk profile</h3><div class="ch-wrap"><canvas id="ch-risk"></canvas></div></div>
+   </div>
+   <div class="card" style="margin-bottom:16px"><h3>Branch performance ranking <span class="rt">click a column to sort · traffic-light thresholds configurable in Branch Management</span></h3>
+    <div class="tbl-wrap" id="exec-rank"></div></div>
+   <div class="grid g2">
+    <div class="card"><h3>⚠ Priority alerts <span class="rt" id="alert-count"></span></h3><div id="exec-alerts" style="max-height:420px;overflow-y:auto"></div></div>
+    <div class="card"><h3>Findings by audit category</h3><div class="ch-wrap tall"><canvas id="ch-cat"></canvas></div></div>
+   </div>
+  </section>
+
+  <!-- ====== PAGE: BRANCHES ====== -->
+  <section class="page" id="page-branches">
+   <div class="page-h"><div><h2>Branch Management</h2><p>Create, edit, activate or deactivate branches. Targets set here drive the traffic-light system across every module.</p></div>
+    <button class="btn btn-r no-print" data-perm="manageBranches" onclick="BranchUI.openForm()">＋ Add branch</button></div>
+   <div class="kpis" id="br-kpis"></div>
+   <div class="card"><h3>Branch register</h3><div class="tbl-wrap" id="br-table"></div></div>
+  </section>
+
+  <!-- ====== PAGE: AUDIT ====== -->
+  <section class="page" id="page-audit">
+   <div class="page-h"><div><h2>Audit Findings &amp; Corrective Actions</h2><p>All findings extracted from branch audit reports. Assign owners, set target dates, track status through resolution, and record management and auditor comments.</p></div>
+    <div style="display:flex;gap:8px" class="no-print">
+     <button class="btn btn-o" onclick="Exporter.csv('findings')">⬇ CSV</button>
+     <button class="btn btn-r" data-perm="editFindings" onclick="AuditUI.openForm()">＋ Add finding</button>
+    </div></div>
+   <div class="kpis" id="au-kpis"></div>
+   <div class="filters no-print">
+    <div class="fg"><label>Risk</label><select id="f-risk" onchange="AuditUI.render()"><option value="">All</option><option>High</option><option>Medium</option><option>Low</option></select></div>
+    <div class="fg grow"><label>Category</label><select id="f-cat" onchange="AuditUI.render()"><option value="">All</option></select></div>
+    <div class="fg"><label>Status</label><select id="f-status" onchange="AuditUI.render()"><option value="">All</option><option>Open</option><option>In Progress</option><option>Pending Approval</option><option>Resolved</option><option>Reopened</option></select></div>
+    <div class="fg"><label>Department</label><select id="f-dept" onchange="AuditUI.render()"><option value="">All</option></select></div>
+    <div class="fg"><label>Flags</label><select id="f-flag" onchange="AuditUI.render()"><option value="">All</option><option value="overdue">Overdue actions</option><option value="unassigned-high">High risk · no owner</option><option value="repeat">Repeat across branches</option><option value="stale">Unresolved &gt; threshold</option></select></div>
+    <div class="fg grow"><label>Search</label><input id="f-q" placeholder="Search finding text…" oninput="AuditUI.render()"></div>
+    <div class="fg"><label>Aging threshold (days)</label><input type="number" id="f-staledays" value="60" min="7" onchange="AuditUI.render()"></div>
+   </div>
+   <div class="card"><h3>Findings register <span class="rt" id="au-count"></span></h3><div class="tbl-wrap" id="au-table"></div></div>
+  </section>
+
+  <!-- ====== PAGE: STUDENTS ====== -->
+  <section class="page" id="page-students">
+   <div class="page-h"><div><h2>Student Retention, Attendance &amp; Academic</h2><p>Enrollment and dropout positions verified during branch audits. Retention data was only evidenced for some branches — add current figures for the rest via data entry.</p></div>
+    <button class="btn btn-r no-print" data-perm="editStudents" onclick="StudentUI.openForm()">＋ Enter branch student data</button></div>
+   <div class="kpis" id="st-kpis"></div>
+   <div class="grid g2">
+    <div class="card"><h3>Retention funnel <span class="rt">audited branches, combined</span></h3><div id="st-funnel" style="padding-top:6px"></div>
+     <div class="note">“At Risk” = enrolled − dropped students in branches whose dropout rate already exceeds target; treat as the follow-up pool. Register-vs-system mismatches found in Nittambuwa, Matara, Galle, Kiribathgoda, Kurunegala, Bandarawela, Polonnaruwa, Nugegoda &amp; Kaluthara audits.</div></div>
+    <div class="card"><h3>Dropout rate by branch <span class="rt">vs target</span></h3><div class="ch-wrap"><canvas id="ch-drop"></canvas></div></div>
+   </div>
+   <div class="grid g2">
+    <div class="card"><h3>Branch student position</h3><div class="tbl-wrap" id="st-table"></div></div>
+    <div class="card"><h3>Data-integrity anomalies <span class="rt">from audit evidence</span></h3><div id="st-anoms" style="max-height:360px;overflow-y:auto"></div></div>
+   </div>
+  </section>
+
+  <!-- ====== PAGE: FINANCE ====== -->
+  <section class="page" id="page-finance">
+   <div class="page-h"><div><h2>Finance, Revenue, Collections &amp; Reconciliation</h2><p>Cash-control exposure quantified by the audits: deposit shortfalls, undeposited income, reconciliation variances, outstanding fees and orientation-drop arrears.</p></div>
+    <button class="btn btn-r no-print" data-perm="editFinance" onclick="FinanceUI.openForm()">＋ Enter daily income / deposit</button></div>
+   <div class="kpis" id="fi-kpis"></div>
+   <div class="grid g2">
+    <div class="card"><h3>Cash-control variance by branch <span class="rt">LKR · audit-verified</span></h3><div class="ch-wrap"><canvas id="ch-var"></canvas></div></div>
+    <div class="card"><h3>Receivables: fees vs orientation-drop arrears</h3><div class="ch-wrap"><canvas id="ch-recv"></canvas></div></div>
+   </div>
+   <div class="grid g2">
+    <div class="card"><h3>Reconciliation exposure register</h3><div class="tbl-wrap" id="fi-var-table"></div></div>
+    <div class="card"><h3>Financial anomaly alerts</h3><div id="fi-anoms" style="max-height:380px;overflow-y:auto"></div></div>
+   </div>
+   <div class="card"><h3>Daily income &amp; deposit entries <span class="rt">user-entered · audit-trailed</span></h3><div class="tbl-wrap" id="fi-daily-table"></div></div>
+  </section>
+
+  <!-- ====== PAGE: SALES ====== -->
+  <section class="page" id="page-sales">
+   <div class="page-h"><div><h2>Sales, Admissions &amp; Enrolment Pipeline</h2><p>The audit reports contain no lead-level sales data, so this module starts empty by design — nothing here is invented. Record leads and conversions to activate the funnel, leaderboard and anomaly rules.</p></div>
+    <button class="btn btn-r no-print" data-perm="editSales" onclick="SalesUI.openForm()">＋ Record lead / enquiry</button></div>
+   <div class="kpis" id="sa-kpis"></div>
+   <div class="grid g2">
+    <div class="card"><h3>Lead-to-registration funnel</h3><div id="sa-funnel" style="padding-top:6px"></div></div>
+    <div class="card"><h3>Conversion by branch</h3><div class="ch-wrap"><canvas id="ch-conv"></canvas></div></div>
+   </div>
+   <div class="grid g2">
+    <div class="card"><h3>Pipeline register</h3><div class="tbl-wrap" id="sa-table"></div></div>
+    <div class="card"><h3>Pipeline alerts</h3><div id="sa-anoms"></div></div>
+   </div>
+  </section>
+
+  <!-- ====== PAGE: HR ====== -->
+  <section class="page" id="page-hr">
+   <div class="page-h"><div><h2>Staff, HR &amp; Management</h2><p>Workforce signals surfaced by the audits: salary-satisfaction surveys, attendance-register gaps and personnel-file compliance. Individual employee records are restricted to HR, Directors and authorised senior management.</p></div>
+    <button class="btn btn-r no-print" data-perm="editHR" onclick="HRUI.openForm()">＋ Add HR record</button></div>
+   <div id="hr-lock"></div>
+   <div id="hr-body">
+    <div class="kpis" id="hr-kpis"></div>
+    <div class="grid g2">
+     <div class="card"><h3>Salary dissatisfaction by branch <span class="rt">audit staff surveys</span></h3><div class="ch-wrap"><canvas id="ch-hr"></canvas></div></div>
+     <div class="card"><h3>HR &amp; people findings from audits</h3><div class="tbl-wrap" id="hr-findings"></div></div>
+    </div>
+    <div class="card"><h3>Salary-review action tracker <span class="rt">user-entered</span></h3><div class="tbl-wrap" id="hr-table"></div></div>
+   </div>
+  </section>
+
+  <!-- ====== PAGE: FACILITIES ====== -->
+  <section class="page" id="page-facilities">
+   <div class="page-h"><div><h2>Security, Facilities &amp; Asset Management</h2><p>CCTV coverage, fire-safety compliance and asset condition as physically verified by the Internal Audit Division.</p></div>
+    <button class="btn btn-r no-print" data-perm="editFacilities" onclick="FacUI.openForm()">＋ Log facility / security item</button></div>
+   <div class="kpis" id="fa-kpis"></div>
+   <div class="grid g2">
+    <div class="card"><h3>CCTV operational status by branch</h3><div class="ch-wrap"><canvas id="ch-cctv"></canvas></div></div>
+    <div class="card"><h3>Security &amp; safety alerts</h3><div id="fa-anoms" style="max-height:340px;overflow-y:auto"></div></div>
+   </div>
+   <div class="card"><h3>Asset &amp; compliance register</h3><div class="tbl-wrap" id="fa-table"></div></div>
+  </section>
+
+  <!-- ====== PAGE: FORECAST ====== -->
+  <section class="page" id="page-forecast">
+   <div class="page-h"><div><h2>Forecasting &amp; Scenario Planning</h2><p>Adjust the levers to model outcomes. Baselines are the audited actuals; every projection is an <span class="tag-est">Estimate</span> and never overwrites recorded data.</p></div>
+    <button class="btn btn-o no-print" onclick="ForecastUI.reset()">↺ Reset levers</button></div>
+   <div class="grid g2">
+    <div class="card"><h3>Assumption levers</h3><div id="fc-sliders"></div>
+      <div class="note">Baseline: audited enrollment 1,540 students (audited branches), receivables Rs 7.47M (incl. orientation-drop arrears), cash-control exposure Rs 1.98M, group dropout 12.6%.</div></div>
+    <div class="card"><h3>12-month revenue projection <span class="rt">Rs M · three scenarios</span></h3><div class="ch-wrap"><canvas id="ch-fc"></canvas></div></div>
+   </div>
+   <div class="grid g3" id="fc-scenarios"></div>
+   <div class="card"><h3>Projection detail <span class="rt">expected case</span></h3><div class="tbl-wrap" id="fc-table"></div></div>
+  </section>
+
+  <!-- ====== PAGE: REPORTS ====== -->
+  <section class="page" id="page-reports">
+   <div class="page-h"><div><h2>Reports &amp; Export Centre</h2><p>Generate scoped reports and export as CSV or print-friendly / PDF (via your browser's print dialog).</p></div></div>
+   <div class="filters no-print">
+    <div class="fg grow"><label>Report</label><select id="rp-type"></select></div>
+    <div class="fg"><label>Scope</label><select id="rp-scope"></select></div>
+    <div class="fg"><label>Risk level</label><select id="rp-risk"><option value="">All</option><option>High</option><option>Medium</option><option>Low</option></select></div>
+    <div class="fg"><button class="btn btn-p" onclick="Report.generate()">Generate</button></div>
+    <div class="fg"><button class="btn btn-o" onclick="Report.exportCSV()">⬇ CSV / Excel</button></div>
+    <div class="fg"><button class="btn btn-o" onclick="window.print()">🖨 Print / PDF</button></div>
+   </div>
+   <div class="card" id="rp-out"><div class="empty"><span class="big">📄</span>Choose a report and press Generate.</div></div>
+  </section>
+
+  <!-- ====== PAGE: TRAIL ====== -->
+  <section class="page" id="page-trail">
+   <div class="page-h"><div><h2>Audit Trail</h2><p>Immutable log of every data change: who, what, when, previous vs new value, and the stated reason. Standard users cannot edit or delete entries.</p></div>
+    <button class="btn btn-o no-print" onclick="Exporter.csv('trail')">⬇ CSV</button></div>
+   <div class="card"><div class="tbl-wrap" id="tr-table"></div></div>
+  </section>
+
+ </div>
+</div>
+</div>
+<div class="modal-bg" id="modal-bg" onclick="if(event.target===this)Modal.close()"><div class="modal" id="modal-box"></div></div>
+<div id="toasts"></div>
+<script>
+const SEED_V="2026-07-03.1";
+const SEED={"branches":[{"id":"NTB","name":"Nittambuwa","region":"Western – Gampaha District","type":"School & Academy","status":"Active","auditDate":"2026-03-15","mgr":"","students":269,"drops":5,"classrooms":18},{"id":"MTR","name":"Matara","region":"Southern","type":"Academy","status":"Active","auditDate":"2026-02-20","mgr":"","students":0,"drops":2,"classrooms":6},{"id":"GLL","name":"Galle","region":"Southern","type":"Academy","status":"Active","auditDate":"2026-03-05","mgr":"","students":0,"drops":0,"classrooms":6},{"id":"KBG","name":"Kiribathgoda","region":"Western – Gampaha District","type":"Academy","status":"Active","auditDate":"2026-01-20","mgr":"","students":0,"drops":0,"classrooms":8},{"id":"KRN","name":"Kurunegala","region":"North Western","type":"Academy","status":"Active","auditDate":"2026-02-10","mgr":"","students":0,"drops":0,"classrooms":9},{"id":"KDY","name":"Kandy","region":"Central","type":"Academy","status":"Active","auditDate":"2026-04-10","mgr":"","students":0,"drops":0,"classrooms":12},{"id":"BDW","name":"Bandarawela","region":"Uva","type":"Academy","status":"Active","auditDate":"2026-05-15","mgr":"","students":229,"drops":35,"classrooms":7},{"id":"NGB","name":"Negombo","region":"Western – Coastal","type":"Academy","status":"Active","auditDate":"2026-05-25","mgr":"","students":349,"drops":35,"classrooms":8},{"id":"PLN","name":"Polonnaruwa","region":"North Central","type":"Academy","status":"Active","auditDate":"2026-06-12","mgr":"","students":172,"drops":20,"classrooms":6},{"id":"NGD","name":"Nugegoda","region":"Western – Colombo District","type":"Academy","status":"Active","auditDate":"2026-06-19","mgr":"","students":171,"drops":22,"classrooms":8},{"id":"KLT","name":"Kaluthara","region":"Western – Kalutara District","type":"Academy","status":"Active","auditDate":"2026-06-22","mgr":"","students":350,"drops":77,"classrooms":8},{"id":"GMP","name":"Gampaha","region":"Western – Gampaha District","type":"Academy","status":"Under Review","auditDate":"2026-03-31","mgr":"","students":0,"drops":0,"classrooms":8}],"findings":[{"id":"NTB-001","branch":"NTB","date":"2026-03-15","category":"Technology & Systems","risk":"High","finding":"Fee collection is run through separate Onimta events for tuition and other collections; the system does not operate on a student ledger basis, increasing manual workload and preventing a reliable consolidated outstanding balance per student.","rootCause":"System not configured for student-ledger accounting.","recommendation":"Configure student-ledger accounting or implement a school ERP (e.g. PowerSchool/QuickSchools).","dept":"Finance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-03-15","repeat":false,"source":"Internal Audit Report"},{"id":"NTB-002","branch":"NTB","date":"2026-03-15","category":"Documentation & Compliance","risk":"High","finding":"No formal student/parent agreement is maintained at admission; fee terms, payment schedules and obligations are not documented or acknowledged by parents.","rootCause":"No formal policy requiring an admission agreement.","recommendation":"Introduce a lawyer-reviewed standard student/parent agreement signed at admission.","dept":"Admissions","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-03-15","repeat":false,"source":"Internal Audit Report"},{"id":"NTB-003","branch":"NTB","date":"2026-03-15","category":"Student Records","risk":"Medium","finding":"Finance Department has not updated the system for student drop lists submitted since 27/06/2025 (5 students identified).","rootCause":"Untimely processing and monitoring of drop requests.","recommendation":"Process drop requests promptly with a monitoring mechanism.","dept":"Finance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-03-15","repeat":true,"source":"Internal Audit Report"},{"id":"NTB-004","branch":"NTB","date":"2026-03-15","category":"Documentation & Compliance","risk":"Medium","finding":"Sample of 30 of 269 student files: several mandatory documents missing (photos, NIC copies, certificates).","rootCause":"No document verification process for student files.","recommendation":"Implement a document checklist and verification process.","dept":"Administration","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-03-15","repeat":false,"source":"Internal Audit Report"},{"id":"NTB-005","branch":"NTB","date":"2026-03-15","category":"Fee Collection","risk":"High","finding":"Onimta outstanding report does not reflect actual outstanding balances — system shows Rs 1,591,250 vs Rs 1,015,100 per manual records (difference Rs 569,150 across 64 students).","rootCause":"No student-ledger system; inaccurate aggregation of balances.","recommendation":"Implement ledger-based mechanism and reconcile system reports periodically.","dept":"Finance","finImpact":569150,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-03-15","repeat":false,"source":"Internal Audit Report"},{"id":"NTB-006","branch":"NTB","date":"2026-03-15","category":"Health & Safety","risk":"High","finding":"Of 10 fire extinguishers at the school, 4 expired and 6 had illegible expiry dates; all had exceeded valid service periods per the fire service agreement.","rootCause":"No monitoring or timely maintenance of extinguishers.","recommendation":"Regular inspection/maintenance schedule; display expiry dates.","dept":"Maintenance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-03-15","repeat":true,"source":"Internal Audit Report"},{"id":"NTB-007","branch":"NTB","date":"2026-03-15","category":"Security & CCTV","risk":"High","finding":"Only 36 of 49 CCTV cameras functioning; 13 not operational.","rootCause":"No regular CCTV maintenance and repair.","recommendation":"Periodic maintenance schedule; prompt repair/replacement.","dept":"IT / Maintenance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-03-15","repeat":true,"source":"Internal Audit Report"},{"id":"NTB-008","branch":"NTB","date":"2026-03-15","category":"Documentation & Compliance","risk":"Medium","finding":"Certificate printing uses newly created admission numbers not linked to original admission records, undermining traceability and authenticity verification.","rootCause":"No standardized certificate issuance procedure integrated with student records.","recommendation":"Maintain a final printed-certificate list linking serials to original admission numbers.","dept":"Exam Division","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-03-15","repeat":false,"source":"Internal Audit Report"},{"id":"NTB-009","branch":"NTB","date":"2026-03-15","category":"Finance & Cash Controls","risk":"Medium","finding":"8 of 30 stores payment vouchers lacked attached Goods Received Notes; forwarding to Finance could not be verified.","rootCause":"No document forwarding/verification process Stores→Finance.","recommendation":"Make GRNs mandatory supporting documents before payment.","dept":"Stores / Finance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-03-15","repeat":false,"source":"Internal Audit Report"},{"id":"NTB-010","branch":"NTB","date":"2026-03-15","category":"Finance & Cash Controls","risk":"Low","finding":"1 of 30 GRN supporting documents missing required security seal.","rootCause":"Inconsistent application of the security seal.","recommendation":"Verify seals via supervisory review.","dept":"Stores","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-03-15","repeat":false,"source":"Internal Audit Report"},{"id":"NTB-011","branch":"NTB","date":"2026-03-15","category":"Management Controls","risk":"Medium","finding":"No formal GRN preparation/forwarding procedure exists in mess stores operation.","rootCause":"No defined GRN procedure or supervisory control.","recommendation":"Implement a formal GRN procedure with review.","dept":"Mess Stores","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-03-15","repeat":false,"source":"Internal Audit Report"},{"id":"NTB-012","branch":"NTB","date":"2026-03-15","category":"Security & CCTV","risk":"Medium","finding":"No CCTV coverage at the mess store entrance.","rootCause":"No security planning for critical access points.","recommendation":"Install CCTV at mess store entrance; monitor periodically.","dept":"IT / Maintenance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-03-15","repeat":true,"source":"Internal Audit Report"},{"id":"NTB-013","branch":"NTB","date":"2026-03-15","category":"Documentation & Compliance","risk":"Low","finding":"Laundry material requests made on handwritten notes; no standardized request format.","rootCause":"No formalized request document.","recommendation":"Introduce a standardized laundry request form.","dept":"Laundry","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-03-15","repeat":false,"source":"Internal Audit Report"},{"id":"NTB-014","branch":"NTB","date":"2026-03-15","category":"Management Controls","risk":"Medium","finding":"Laundry charges calculated by clothing type instead of a standard per-kg rate.","rootCause":"No standard laundry pricing policy.","recommendation":"Set weight-based pricing with a minimum charge.","dept":"Laundry","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-03-15","repeat":false,"source":"Internal Audit Report"},{"id":"NTB-015","branch":"NTB","date":"2026-03-15","category":"Security & CCTV","risk":"Medium","finding":"No CCTV coverage at the laundry entrance.","rootCause":"No security planning for critical access points.","recommendation":"Install CCTV at laundry entrance.","dept":"IT / Maintenance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-03-15","repeat":true,"source":"Internal Audit Report"},{"id":"NTB-016","branch":"NTB","date":"2026-03-15","category":"Finance & Cash Controls","risk":"Medium","finding":"Laundry cash receipts filed separately from bank deposit slips; deposits could not be traced to receipts.","rootCause":"Receipts and slips filed separately.","recommendation":"File receipts with corresponding deposit slips.","dept":"Finance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-03-15","repeat":false,"source":"Internal Audit Report"},{"id":"NTB-017","branch":"NTB","date":"2026-03-15","category":"Student Records","risk":"Medium","finding":"50-Day Camp student drop list not submitted to Finance; system not updated for withdrawals (5 students identified).","rootCause":"No defined procedure/oversight for camp drop lists.","recommendation":"Assign responsibility and timelines; monitor updates.","dept":"50-Day Camp","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-03-15","repeat":true,"source":"Internal Audit Report"},{"id":"NTB-018","branch":"NTB","date":"2026-03-15","category":"Security & CCTV","risk":"High","finding":"Only 23 of 32 CCTV cameras at 50-Day Camp functioning; 9 not operational.","rootCause":"No regular CCTV maintenance.","recommendation":"Routine checks and timely repair/replacement.","dept":"IT / Maintenance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-03-15","repeat":true,"source":"Internal Audit Report"},{"id":"NTB-019","branch":"NTB","date":"2026-03-15","category":"Health & Safety","risk":"High","finding":"All 7 fire extinguishers at 50-Day Camp exceeded their valid service period.","rootCause":"No periodic inspection of extinguishers.","recommendation":"Regular inspection and servicing schedule.","dept":"Maintenance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-03-15","repeat":true,"source":"Internal Audit Report"},{"id":"MTR-001","branch":"MTR","date":"2026-02-20","category":"Security & CCTV","risk":"High","finding":"No CCTV cameras installed anywhere in the branch premises; no surveillance mechanism.","rootCause":"No minimum security infrastructure standards for branches; no physical-security risk assessment.","recommendation":"Install CCTV at entrances, reception, classrooms and cash-handling areas; retain recordings; assign monitoring responsibility.","dept":"IT / Maintenance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-02-20","repeat":true,"source":"Internal Audit Report"},{"id":"MTR-002","branch":"MTR","date":"2026-02-20","category":"Health & Safety","risk":"High","finding":"No fire extinguishers or basic fire-safety measures within the premises.","rootCause":"Lack of awareness of mandatory safety requirements.","recommendation":"Install minimum 4 extinguishers; fire training; inspection schedule; display emergency procedures.","dept":"Maintenance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-02-20","repeat":true,"source":"Internal Audit Report"},{"id":"MTR-003","branch":"MTR","date":"2026-02-20","category":"Finance & Cash Controls","risk":"High","finding":"A payment voucher was processed without Branch Manager approval; no evidence of authorization before payment.","rootCause":"Weak enforcement of approval procedures.","recommendation":"Require documented manager approval before processing; enforce approval hierarchy.","dept":"Finance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-02-20","repeat":false,"source":"Internal Audit Report"},{"id":"MTR-004","branch":"MTR","date":"2026-02-20","category":"Fee Collection","risk":"Medium","finding":"No manual report of student outstanding balances; balances recorded informally in the student register book.","rootCause":"No standardized procedures; inadequate supervision.","recommendation":"Maintain a manual outstanding record with assigned responsibility.","dept":"Finance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-02-20","repeat":false,"source":"Internal Audit Report"},{"id":"MTR-005","branch":"MTR","date":"2026-02-20","category":"Student Records","risk":"Medium","finding":"Students who discontinued are not removed/updated in the system.","rootCause":"No accountability or formal process for status updates.","recommendation":"Update system timely; monthly review of inactive students.","dept":"Administration","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-02-20","repeat":false,"source":"Internal Audit Report"},{"id":"MTR-006","branch":"MTR","date":"2026-02-20","category":"Student Records","risk":"Medium","finding":"Students who temporarily discontinue and rejoin new batches are not formally re-statused; recorded informally in the register (2 shifted students without documentation).","rootCause":"Poor coordination between academic and administrative staff.","recommendation":"Introduce status categories: Active / Temporary Hold / Withdrawn.","dept":"Administration","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-02-20","repeat":false,"source":"Internal Audit Report"},{"id":"MTR-007","branch":"MTR","date":"2026-02-20","category":"Facilities & Maintenance","risk":"Low","finding":"Fixed assets have no unique identification codes.","rootCause":"No asset identification policy.","recommendation":"Implement asset coding with assigned responsibility.","dept":"Administration","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-02-20","repeat":false,"source":"Internal Audit Report"},{"id":"GLL-001","branch":"GLL","date":"2026-03-05","category":"Finance & Cash Controls","risk":"High","finding":"Full daily income not deposited: single deposit slips below recorded income (e.g. Rs 25,000 and Rs 20,000 short); Rs 715,000 held in bulk deposits without matching-date slips.","rootCause":"No controls over cash deposits; no daily reconciliation.","recommendation":"Deposit full income same-day; accurate slips; daily management-reviewed reconciliation.","dept":"Finance","finImpact":760000,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-03-05","repeat":true,"source":"Internal Audit Report"},{"id":"GLL-002","branch":"GLL","date":"2026-03-05","category":"Finance & Cash Controls","risk":"High","finding":"Income not recorded in Onimta same-day; system updates lag deposits by 1–2 days (Rs 408,000 late-updated instance).","rootCause":"Lack of supervision and monitoring.","recommendation":"Same-day recording; avoid bulk deposits; daily reconciliation.","dept":"Finance","finImpact":408000,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-03-05","repeat":false,"source":"Internal Audit Report"},{"id":"GLL-003","branch":"GLL","date":"2026-03-05","category":"Finance & Cash Controls","risk":"High","finding":"Two bank slips corresponding to Onimta balances not available for verification.","rootCause":"Poor reconciliation and documentation process.","recommendation":"Support all transactions with corresponding documentation.","dept":"Finance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-03-05","repeat":false,"source":"Internal Audit Report"},{"id":"GLL-004","branch":"GLL","date":"2026-03-05","category":"Finance & Cash Controls","risk":"High","finding":"Cash book (Google Sheet) tracking income and deposits not regularly updated.","rootCause":"No monitoring; supporting records not maintained.","recommendation":"Update regularly with monitoring and review controls.","dept":"Finance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-03-05","repeat":false,"source":"Internal Audit Report"},{"id":"GLL-005","branch":"GLL","date":"2026-03-05","category":"Student Records","risk":"Medium","finding":"Students leaving the course have attendance registers removed but are not dropped in Onimta, creating register/system discrepancies.","rootCause":"No procedure for updating student status.","recommendation":"Update Onimta immediately when a student leaves.","dept":"Administration","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-03-05","repeat":true,"source":"Internal Audit Report"},{"id":"GLL-006","branch":"GLL","date":"2026-03-05","category":"Security & CCTV","risk":"High","finding":"No CCTV camera in the cashier area where cash collections are handled.","rootCause":"Inadequate security over cash-handling areas.","recommendation":"Install 2 cameras covering cashier and entrance/exit; review footage regularly.","dept":"IT / Maintenance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-03-05","repeat":true,"source":"Internal Audit Report"},{"id":"GLL-007","branch":"GLL","date":"2026-03-05","category":"Health & Safety","risk":"High","finding":"No fire extinguishers available in the premises.","rootCause":"Inadequate fire-safety implementation.","recommendation":"Install 2 extinguishers at main switch and computer areas; inspect regularly.","dept":"Maintenance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-03-05","repeat":true,"source":"Internal Audit Report"},{"id":"GLL-008","branch":"GLL","date":"2026-03-05","category":"Facilities & Maintenance","risk":"Medium","finding":"Fixed assets not coded in the asset register/schedule.","rootCause":"Inadequate asset management procedures.","recommendation":"Maintain complete fixed-asset register; reconcile physically.","dept":"Administration","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-03-05","repeat":true,"source":"Internal Audit Report"},{"id":"GLL-009","branch":"GLL","date":"2026-03-05","category":"Finance & Cash Controls","risk":"Medium","finding":"Petty cash vouchers missing for last reimbursement; only bills/receipts attached.","rootCause":"Non-adherence to petty cash procedures.","recommendation":"Prepare vouchers for every transaction with approval process.","dept":"Finance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-03-05","repeat":false,"source":"Internal Audit Report"},{"id":"KBG-001","branch":"KBG","date":"2026-01-20","category":"Finance & Cash Controls","risk":"High","finding":"Cash collections deposited in bulk without separately identifying daily collections.","rootCause":"Inadequate deposit procedures and weak monitoring.","recommendation":"Deposit daily collections separately/referenced for reconciliation.","dept":"Finance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-01-20","repeat":false,"source":"Internal Audit Report"},{"id":"KBG-002","branch":"KBG","date":"2026-01-20","category":"Finance & Cash Controls","risk":"High","finding":"Collections not deposited timely — some after 2 days; bulk deposits up to a week after collection.","rootCause":"No timely deposit procedure; poor supervision.","recommendation":"Deposit promptly per policy; monitor regularly.","dept":"Finance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-01-20","repeat":true,"source":"Internal Audit Report"},{"id":"KBG-003","branch":"KBG","date":"2026-01-20","category":"Finance & Cash Controls","risk":"High","finding":"Deposit slip for the 26/12/2025 cash deposit not available for audit verification.","rootCause":"Poor document retention.","recommendation":"Maintain and file all deposit slips; document control system.","dept":"Finance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-01-20","repeat":false,"source":"Internal Audit Report"},{"id":"KBG-004","branch":"KBG","date":"2026-01-20","category":"Student Records","risk":"Medium","finding":"Students who left have attendance registers removed but are not dropped in Onimta.","rootCause":"No procedure for status updates.","recommendation":"Update Onimta immediately on leaving.","dept":"Administration","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-01-20","repeat":true,"source":"Internal Audit Report"},{"id":"KBG-005","branch":"KBG","date":"2026-01-20","category":"Security & CCTV","risk":"High","finding":"No CCTV inside the IT Lab; no setup to verify camera functionality — risk of unauthorized access, theft, damage.","rootCause":"Inadequate security controls in high-risk areas.","recommendation":"Install CCTV inside the IT Lab.","dept":"IT / Maintenance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-01-20","repeat":true,"source":"Internal Audit Report"},{"id":"KBG-006","branch":"KBG","date":"2026-01-20","category":"Health & Safety","risk":"High","finding":"Certain fire extinguishers expired and unserviceable.","rootCause":"No regular inspection of fire-safety equipment.","recommendation":"Replace/service expired units; periodic inspection process.","dept":"Maintenance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-01-20","repeat":true,"source":"Internal Audit Report"},{"id":"KBG-007","branch":"KBG","date":"2026-01-20","category":"Facilities & Maintenance","risk":"Medium","finding":"Fixed assets not properly recorded in the asset register/schedule.","rootCause":"Inadequate asset management procedures.","recommendation":"Maintain up-to-date register; reconcile physically.","dept":"Administration","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-01-20","repeat":true,"source":"Internal Audit Report"},{"id":"KBG-008","branch":"KBG","date":"2026-01-20","category":"Finance & Cash Controls","risk":"Low","finding":"Petty cash voucher dates differ from supporting invoice dates.","rootCause":"Delays in preparing vouchers.","recommendation":"Prepare vouchers same-date as invoices; periodic review.","dept":"Finance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-01-20","repeat":false,"source":"Internal Audit Report"},{"id":"KRN-001","branch":"KRN","date":"2026-02-10","category":"Student Records","risk":"Medium","finding":"No manual or centralized record of students shifting between courses; course changes undocumented.","rootCause":"No transfer documentation procedure.","recommendation":"Standardized course-transfer register.","dept":"Administration","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-02-10","repeat":false,"source":"Internal Audit Report"},{"id":"KRN-002","branch":"KRN","date":"2026-02-10","category":"Student Records","risk":"Medium","finding":"No manual record of students who left the course; incomplete enrollment tracking. Continuously absent students only struck through in registers, not classified as dropped.","rootCause":"No system to record leavers.","recommendation":"Formal leaver recording and tracking process.","dept":"Administration","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-02-10","repeat":false,"source":"Internal Audit Report"},{"id":"KRN-003","branch":"KRN","date":"2026-02-10","category":"Finance & Cash Controls","risk":"Medium","finding":"A petty cash voucher lacked the manager's approval signature.","rootCause":"Non-adherence to authorization controls.","recommendation":"Require authorization signatures before processing.","dept":"Finance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-02-10","repeat":false,"source":"Internal Audit Report"},{"id":"KRN-004","branch":"KRN","date":"2026-02-10","category":"Fee Collection","risk":"High","finding":"No outstanding manual report maintained; no mechanism to track pending balances.","rootCause":"No record-keeping practice for outstanding monitoring.","recommendation":"Maintain and regularly update an outstanding report.","dept":"Finance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-02-10","repeat":false,"source":"Internal Audit Report"},{"id":"KRN-005","branch":"KRN","date":"2026-02-10","category":"Student Records","risk":"High","finding":"Students who left are not removed from the system; inactive records remain in the active database.","rootCause":"No defined withdrawal-update process.","recommendation":"Promptly update and remove leavers from the system.","dept":"Administration","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-02-10","repeat":true,"source":"Internal Audit Report"},{"id":"KRN-006","branch":"KRN","date":"2026-02-10","category":"Security & CCTV","risk":"High","finding":"3 classrooms have no CCTV coverage, limiting incident review.","rootCause":"Incomplete security infrastructure at setup/expansion.","recommendation":"Install CCTV in remaining classrooms within a defined timeline.","dept":"IT / Maintenance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-02-10","repeat":true,"source":"Internal Audit Report"},{"id":"KRN-007","branch":"KRN","date":"2026-02-10","category":"Health & Safety","risk":"High","finding":"No fire extinguishers available within the premises.","rootCause":"Essential fire-safety measures not implemented.","recommendation":"Install extinguishers immediately; train staff; inspect regularly.","dept":"Maintenance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-02-10","repeat":true,"source":"Internal Audit Report"},{"id":"KRN-008","branch":"KRN","date":"2026-02-10","category":"Facilities & Maintenance","risk":"Medium","finding":"No fixed-asset coding system; weak asset control and traceability.","rootCause":"No asset coding system.","recommendation":"Implement formal fixed-asset coding.","dept":"Administration","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-02-10","repeat":true,"source":"Internal Audit Report"},{"id":"KDY-001","branch":"KDY","date":"2026-04-10","category":"Finance & Cash Controls","risk":"High","finding":"Discrepancies between Onimta/WST system balances and cash book entries; transactions not consistently reconciled.","rootCause":"Inadequate reconciliation and periodic review.","recommendation":"Daily/periodic reconciliation; investigate, document and approve discrepancies.","dept":"Finance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-04-10","repeat":false,"source":"Internal Audit Report"},{"id":"KDY-002","branch":"KDY","date":"2026-04-10","category":"Finance & Cash Controls","risk":"High","finding":"Discrepancies between Onimta cash collection records and daily deposit slips.","rootCause":"No formal daily reconciliation; weak supervisory review.","recommendation":"Formal daily reconciliation Onimta↔deposits with documentation.","dept":"Finance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-04-10","repeat":false,"source":"Internal Audit Report"},{"id":"KDY-003","branch":"KDY","date":"2026-04-10","category":"Finance & Cash Controls","risk":"High","finding":"Discrepancies between cash book balances and daily cash deposit slips.","rootCause":"Weak recording/reconciliation over deposits.","recommendation":"Regular cash book↔deposit reconciliation.","dept":"Finance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-04-10","repeat":false,"source":"Internal Audit Report"},{"id":"KDY-004","branch":"KDY","date":"2026-04-10","category":"Finance & Cash Controls","risk":"Medium","finding":"Multi-day cash collections banked as bulk deposits instead of daily.","rootCause":"No daily deposit procedure; weak monitoring.","recommendation":"Deposit daily collections separately and timely.","dept":"Finance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-04-10","repeat":true,"source":"Internal Audit Report"},{"id":"KDY-005","branch":"KDY","date":"2026-04-10","category":"Staff & HR","risk":"Medium","finding":"Personal files of certain employees unavailable for review.","rootCause":"Poor document management of employee records.","recommendation":"Maintain and safeguard personal files; periodic verification.","dept":"HR","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-04-10","repeat":false,"source":"Internal Audit Report"},{"id":"KDY-006","branch":"KDY","date":"2026-04-10","category":"Staff & HR","risk":"Medium","finding":"Mandatory documents missing from several available employee personal files.","rootCause":"No verification procedures over employee documentation.","recommendation":"Obtain and maintain all mandatory documents.","dept":"HR","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-04-10","repeat":false,"source":"Internal Audit Report"},{"id":"KDY-007","branch":"KDY","date":"2026-04-10","category":"Student Retention","risk":"Medium","finding":"Significant student absenteeism; weak attendance monitoring and follow-up.","rootCause":"No effective absentee follow-up procedures.","recommendation":"Strengthen monitoring; timely follow-ups; identify causes.","dept":"Academic","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-04-10","repeat":false,"source":"Internal Audit Report"},{"id":"KDY-008","branch":"KDY","date":"2026-04-10","category":"Academic Performance","risk":"High","finding":"Children's programme syllabus completed ~1 year in advance with no updated teaching materials to continue delivery.","rootCause":"Inadequate curriculum planning and resource management.","recommendation":"Align curriculum plans with schedule; update materials; structured review.","dept":"Academic","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-04-10","repeat":false,"source":"Internal Audit Report"},{"id":"KDY-009","branch":"KDY","date":"2026-04-10","category":"Staff & HR","risk":"Medium","finding":"Employee attendance register entries missing out-times.","rootCause":"Inadequate supervision of attendance recording.","recommendation":"Record both in and out times consistently.","dept":"HR","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-04-10","repeat":false,"source":"Internal Audit Report"},{"id":"KDY-010","branch":"KDY","date":"2026-04-10","category":"Facilities & Maintenance","risk":"Medium","finding":"Only 18 of 25 AC units operational — power supply capacity (60A) insufficient.","rootCause":"Inadequate electrical capacity planning.","recommendation":"Assess load; upgrade supply capacity.","dept":"Maintenance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-04-10","repeat":false,"source":"Internal Audit Report"},{"id":"KDY-011","branch":"KDY","date":"2026-04-10","category":"Facilities & Maintenance","risk":"Medium","finding":"Frequent AC breakdowns due to aged machines; recurring maintenance burden.","rootCause":"Outdated units with limited lifespan.","recommendation":"Planned maintenance and replacement strategy.","dept":"Maintenance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-04-10","repeat":false,"source":"Internal Audit Report"},{"id":"KDY-012","branch":"KDY","date":"2026-04-10","category":"Facilities & Maintenance","risk":"Medium","finding":"AC repair/maintenance book not properly maintained; external technician work unrecorded.","rootCause":"No standardized repair-recording process.","recommendation":"Record all repair/maintenance in the register.","dept":"Maintenance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-04-10","repeat":false,"source":"Internal Audit Report"},{"id":"KDY-013","branch":"KDY","date":"2026-04-10","category":"Finance & Cash Controls","risk":"Low","finding":"Accounts Assistant lacks view-only bank account access, hindering tracking of unidentified deposits and reconciliations.","rootCause":"Overly restrictive access controls.","recommendation":"Provide read-only access.","dept":"Finance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-04-10","repeat":false,"source":"Internal Audit Report"},{"id":"KDY-014","branch":"KDY","date":"2026-04-10","category":"Staff & HR","risk":"Low","finding":"Staff survey: 4 teachers dissatisfied with salary structure and benefits.","rootCause":"Perceived inadequacy vs expectations/market.","recommendation":"Review salary structure and benefits for competitiveness.","dept":"HR","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-04-10","repeat":true,"source":"Internal Audit Report"},{"id":"KDY-015","branch":"KDY","date":"2026-04-10","category":"Security & CCTV","risk":"High","finding":"Branch premises have no CCTV surveillance system.","rootCause":"Basic security infrastructure not implemented.","recommendation":"Install CCTV covering key/sensitive areas.","dept":"IT / Maintenance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-04-10","repeat":true,"source":"Internal Audit Report"},{"id":"KDY-016","branch":"KDY","date":"2026-04-10","category":"Facilities & Maintenance","risk":"Medium","finding":"Classrooms deteriorated: unclean walls needing repainting; broken floor tiles.","rootCause":"No scheduled upkeep plan.","recommendation":"Repaint, replace tiles, maintain safe learning environment.","dept":"Maintenance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-04-10","repeat":false,"source":"Internal Audit Report"},{"id":"KDY-017","branch":"KDY","date":"2026-04-10","category":"Health & Safety","risk":"High","finding":"Branch premises not equipped with fire extinguishers.","rootCause":"Essential health/safety controls not implemented.","recommendation":"Install extinguishers at key locations; inspect regularly.","dept":"Maintenance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-04-10","repeat":true,"source":"Internal Audit Report"},{"id":"KDY-018","branch":"KDY","date":"2026-04-10","category":"Facilities & Maintenance","risk":"Medium","finding":"No fixed-asset coding system for tracking and identifying assets.","rootCause":"No standardized asset procedure.","recommendation":"Implement fixed-asset coding for all assets.","dept":"Administration","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-04-10","repeat":true,"source":"Internal Audit Report"},{"id":"BDW-001","branch":"BDW","date":"2026-05-15","category":"Finance & Cash Controls","risk":"High","finding":"Onimta and WST income vs cash book comparison shows bulk deposits instead of daily banking.","rootCause":"No timely deposit procedures; weak supervision.","recommendation":"Deposit daily; regular reconciliation with cash book.","dept":"Finance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-05-15","repeat":true,"source":"Internal Audit Report"},{"id":"BDW-002","branch":"BDW","date":"2026-05-15","category":"Facilities & Maintenance","risk":"Medium","finding":"No in-house printer; external printing cost Rs 31,440 in March alone.","rootCause":"Reliance on external printing services.","recommendation":"Provide in-house printer with internal print controls.","dept":"Administration","finImpact":31440,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-05-15","repeat":false,"source":"Internal Audit Report"},{"id":"BDW-003","branch":"BDW","date":"2026-05-15","category":"Fee Collection","risk":"High","finding":"25 students without WST cards — payments cannot be updated in the WST system (no manual entry permitted), creating data-entry gaps.","rootCause":"Card-only payment updating; no fallback.","recommendation":"Issue WST cards at registration; add backup/manual verification process.","dept":"Finance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-05-15","repeat":false,"source":"Internal Audit Report"},{"id":"BDW-004","branch":"BDW","date":"2026-05-15","category":"Technology & Systems","risk":"High","finding":"WST system disallows manual payment entries entirely; payments can only be recorded via card punch, blocking timely updates.","rootCause":"System design inflexibility.","recommendation":"Upgrade system for approved manual entries; contingency procedure.","dept":"IT","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-05-15","repeat":false,"source":"Internal Audit Report"},{"id":"BDW-005","branch":"BDW","date":"2026-05-15","category":"Student Retention","risk":"Medium","finding":"Drop-out analysis (15/05/2026): 35 of 229 students left across 7 classes — 15% drop rate.","rootCause":"Inadequate engagement, financial difficulties, attendance issues, weak at-risk follow-up.","recommendation":"Structured retention programme: follow-ups, counselling, early at-risk identification.","dept":"Academic","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-05-15","repeat":false,"source":"Internal Audit Report"},{"id":"BDW-006","branch":"BDW","date":"2026-05-15","category":"Staff & HR","risk":"Medium","finding":"Survey of 13 staff: 3 teachers and 2 office staff dissatisfied with salary.","rootCause":"Perceived low/unfair salary.","recommendation":"Review salaries vs role/performance; clear structure and increments.","dept":"HR","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-05-15","repeat":true,"source":"Internal Audit Report"},{"id":"BDW-007","branch":"BDW","date":"2026-05-15","category":"Security & CCTV","risk":"High","finding":"All 6 CCTV cameras non-operational.","rootCause":"No maintenance, monitoring or timely repair.","recommendation":"Repair/replace all cameras immediately; maintenance schedule.","dept":"IT / Maintenance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-05-15","repeat":true,"source":"Internal Audit Report"},{"id":"BDW-008","branch":"BDW","date":"2026-05-15","category":"Health & Safety","risk":"High","finding":"No fire extinguishers installed in the premises.","rootCause":"Inattention to safety requirements.","recommendation":"Install immediately; regular compliance inspections.","dept":"Maintenance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-05-15","repeat":true,"source":"Internal Audit Report"},{"id":"BDW-009","branch":"BDW","date":"2026-05-15","category":"Student Records","risk":"Low","finding":"Students who discontinued not marked as dropped in the system.","rootCause":"No monitoring or timely updates.","recommendation":"Regular review; assign update responsibility.","dept":"Administration","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-05-15","repeat":true,"source":"Internal Audit Report"},{"id":"BDW-010","branch":"BDW","date":"2026-05-15","category":"Staff & HR","risk":"Medium","finding":"27 'out time' entries missing from the manual attendance register.","rootCause":"Poor supervision; negligence.","recommendation":"Complete, accurate attendance recording with management verification.","dept":"HR","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-05-15","repeat":false,"source":"Internal Audit Report"},{"id":"BDW-011","branch":"BDW","date":"2026-05-15","category":"Finance & Cash Controls","risk":"High","finding":"Kids classes income of Rs 297,210 not deposited since 18/04/2026.","rootCause":"Poor monitoring; delayed cash handling.","recommendation":"Deposit all collections promptly; reconciliation controls.","dept":"Finance","finImpact":297210,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-05-15","repeat":false,"source":"Internal Audit Report"},{"id":"BDW-012","branch":"BDW","date":"2026-05-15","category":"Finance & Cash Controls","risk":"High","finding":"Cash book records Rs 34,350 cash in hand, but the amount was neither deposited nor physically available at verification — possible misappropriation.","rootCause":"Weak cash handling controls; possible misappropriation.","recommendation":"Immediate investigation; surprise cash counts; strengthen controls.","dept":"Finance","finImpact":34350,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-05-15","repeat":false,"source":"Internal Audit Report"},{"id":"NGB-001","branch":"NGB","date":"2026-05-25","category":"Finance & Cash Controls","risk":"High","finding":"Discrepancies between Onimta records and deposit slips.","rootCause":"No reconciliation/verification Onimta↔deposits.","recommendation":"Regular reconciliations; verify deposit records.","dept":"Finance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-05-25","repeat":false,"source":"Internal Audit Report"},{"id":"NGB-002","branch":"NGB","date":"2026-05-25","category":"Finance & Cash Controls","risk":"High","finding":"Discrepancies between Onimta records and the cash book (net Rs 2,750 over Jan–May 2026 with daily swings up to ±Rs 407,500).","rootCause":"No reconciliation Onimta↔cash book.","recommendation":"Regular reconciliation for accuracy and completeness.","dept":"Finance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-05-25","repeat":false,"source":"Internal Audit Report"},{"id":"NGB-003","branch":"NGB","date":"2026-05-25","category":"Finance & Cash Controls","risk":"Medium","finding":"April monthly reconciliation not prepared at time of audit review.","rootCause":"Untimely reconciliation procedures.","recommendation":"Timely monthly reconciliations; resolve discrepancies promptly.","dept":"Finance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-05-25","repeat":false,"source":"Internal Audit Report"},{"id":"NGB-004","branch":"NGB","date":"2026-05-25","category":"Finance & Cash Controls","risk":"High","finding":"Bulk deposits identified instead of daily banking of Onimta and WST collections.","rootCause":"No timely deposit procedure; weak supervision.","recommendation":"Daily deposits; regular monitoring.","dept":"Finance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-05-25","repeat":true,"source":"Internal Audit Report"},{"id":"NGB-005","branch":"NGB","date":"2026-05-25","category":"Facilities & Maintenance","risk":"Low","finding":"26 of 316 chairs damaged — inadequate maintenance and asset management.","rootCause":"No periodic inspections; improper handling.","recommendation":"Repair/replace promptly; regular inspections.","dept":"Maintenance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-05-25","repeat":false,"source":"Internal Audit Report"},{"id":"NGB-006","branch":"NGB","date":"2026-05-25","category":"Staff & HR","risk":"Medium","finding":"Survey of 15 staff: 7 teachers and 4 office staff dissatisfied with salary levels.","rootCause":"Perceived low/unfair salary.","recommendation":"Salary review vs role/performance; clear structure.","dept":"HR","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-05-25","repeat":true,"source":"Internal Audit Report"},{"id":"NGB-007","branch":"NGB","date":"2026-05-25","category":"Facilities & Maintenance","risk":"Medium","finding":"7 of 25 air conditioners non-operational (3 faulty, 4 out of order).","rootCause":"No maintenance practices or timely repairs.","recommendation":"Regular maintenance; prompt repair/replacement.","dept":"Maintenance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-05-25","repeat":false,"source":"Internal Audit Report"},{"id":"NGB-008","branch":"NGB","date":"2026-05-25","category":"Student Retention","risk":"Medium","finding":"Drop-out analysis (25/05/2026): 35 of 349 students left across 8 classes — 10% drop rate.","rootCause":"Engagement/financial/attendance factors; weak at-risk follow-up.","recommendation":"Structured retention programme with early identification.","dept":"Academic","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-05-25","repeat":false,"source":"Internal Audit Report"},{"id":"PLN-001","branch":"PLN","date":"2026-06-12","category":"Finance & Cash Controls","risk":"High","finding":"Cash income (Onimta) vs deposit slips discrepancies 01/01–24/01/2026 totalling Rs 212,500 — during former Accounts Assistant's tenure.","rootCause":"Inadequate reconciliation/monitoring.","recommendation":"Timely reconciliation; investigate and resolve discrepancies.","dept":"Finance","finImpact":212500,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-06-12","repeat":false,"source":"Internal Audit Report"},{"id":"PLN-002","branch":"PLN","date":"2026-06-12","category":"Finance & Cash Controls","risk":"High","finding":"Onimta vs deposit slip discrepancies from 24/01/2026 onwards — current Accounts Assistant's tenure.","rootCause":"Inadequate income↔deposit reconciliation.","recommendation":"Regular reconciliation with management review.","dept":"Finance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-06-12","repeat":false,"source":"Internal Audit Report"},{"id":"PLN-003","branch":"PLN","date":"2026-06-12","category":"Finance & Cash Controls","risk":"Medium","finding":"Differences between cash book and Onimta records (current tenure).","rootCause":"Inaccurate recording; inadequate reconciliation.","recommendation":"Regular cash book↔Onimta reconciliation.","dept":"Finance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-06-12","repeat":false,"source":"Internal Audit Report"},{"id":"PLN-004","branch":"PLN","date":"2026-06-12","category":"Orientation-Drop Recovery","risk":"High","finding":"Total outstanding Rs 3,167,500 at 12/06/2026: Rs 1,797,500 from course-completed students and Rs 1,370,000 from pre-orientation dropouts.","rootCause":"Inadequate follow-up/recovery procedures.","recommendation":"Strengthen recovery: regular follow-ups; recover or write off per policy.","dept":"Finance","finImpact":3167500,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-06-12","repeat":false,"source":"Internal Audit Report"},{"id":"PLN-005","branch":"PLN","date":"2026-06-12","category":"Student Records","risk":"Medium","finding":"Student drop monitoring reports not prepared by the course coordinator despite reminders via BWEA Internal Audit Updates group.","rootCause":"Non-compliance with reporting requirements.","recommendation":"Enforce timely drop monitoring reports with supervisory follow-up.","dept":"Academic","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-06-12","repeat":false,"source":"Internal Audit Report"},{"id":"PLN-006","branch":"PLN","date":"2026-06-12","category":"Student Retention","risk":"Medium","finding":"20 of 172 students dropped out — 12% of enrollment (12/06/2026).","rootCause":"Insufficient attendance/engagement monitoring.","recommendation":"Closer monitoring; early at-risk identification; follow-up.","dept":"Academic","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-06-12","repeat":false,"source":"Internal Audit Report"},{"id":"PLN-007","branch":"PLN","date":"2026-06-12","category":"Student Records","risk":"High","finding":"Physical attendance verification (11/06/2026) found a 2-student discrepancy vs drop figures in the outstanding report.","rootCause":"Delay/error updating drops in the manual report.","recommendation":"Timely drop updates; reconcile attendance vs manual reports.","dept":"Academic","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-06-12","repeat":false,"source":"Internal Audit Report"},{"id":"PLN-008","branch":"PLN","date":"2026-06-12","category":"Finance & Cash Controls","risk":"Medium","finding":"Printing services income collected but no Onimta event exists to record and post it.","rootCause":"No event creation/recording procedure.","recommendation":"Create dedicated Onimta event; post all income promptly.","dept":"Finance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-06-12","repeat":false,"source":"Internal Audit Report"},{"id":"PLN-009","branch":"PLN","date":"2026-06-12","category":"Finance & Cash Controls","risk":"Low","finding":"Staff spent Rs 2,650 personally due to delayed petty cash reimbursement despite audit-reviewed bills.","rootCause":"Finance department processing delays.","recommendation":"Timely reimbursement; tracking mechanism.","dept":"Finance","finImpact":2650,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-06-12","repeat":false,"source":"Internal Audit Report"},{"id":"PLN-010","branch":"PLN","date":"2026-06-12","category":"Security & CCTV","risk":"High","finding":"Cashier area not adequately covered by CCTV surveillance.","rootCause":"Insufficient camera placement/positioning.","recommendation":"Install/reposition cameras for full cashier coverage.","dept":"IT / Maintenance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-06-12","repeat":true,"source":"Internal Audit Report"},{"id":"PLN-011","branch":"PLN","date":"2026-06-12","category":"Facilities & Maintenance","risk":"Medium","finding":"Washroom not properly cleaned; sink filled with stagnant water.","rootCause":"Inadequate cleaning/maintenance.","recommendation":"Regular cleaning; repair drainage.","dept":"Maintenance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-06-12","repeat":false,"source":"Internal Audit Report"},{"id":"PLN-012","branch":"PLN","date":"2026-06-12","category":"Customer Service","risk":"Medium","finding":"Branch hard to locate: no prominent advertising banners or directional signage nearby.","rootCause":"Insufficient external branding/signage.","recommendation":"Install banners and directional signage.","dept":"Marketing","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-06-12","repeat":false,"source":"Internal Audit Report"},{"id":"PLN-013","branch":"PLN","date":"2026-06-12","category":"Staff & HR","risk":"Low","finding":"Survey of 7 staff: 1 office staff dissatisfied with salary.","rootCause":"Perceived low/unfair salary.","recommendation":"Salary review; clear structure.","dept":"HR","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-06-12","repeat":true,"source":"Internal Audit Report"},{"id":"PLN-014","branch":"PLN","date":"2026-06-12","category":"Academic Performance","risk":"High","finding":"Two teachers observed with inadequate English language proficiency.","rootCause":"No language training; limited development opportunities.","recommendation":"Regular English training and communication workshops.","dept":"Academic","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-06-12","repeat":false,"source":"Internal Audit Report"},{"id":"PLN-015","branch":"PLN","date":"2026-06-12","category":"Academic Performance","risk":"High","finding":"Students show weak language skills after two months; limited practical language activities during class.","rootCause":"Teaching overly syllabus-focused; little practical integration.","recommendation":"Structured practice sessions, speaking activities, continuous monitoring.","dept":"Academic","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-06-12","repeat":false,"source":"Internal Audit Report"},{"id":"NGD-001","branch":"NGD","date":"2026-06-19","category":"Finance & Cash Controls","risk":"High","finding":"Onimta cash income vs deposit slips 01/01–19/06/2026: total cash shortage Rs 108,163.","rootCause":"Inadequate reconciliation/verification of collections vs deposits.","recommendation":"Regular reconciliation; investigate discrepancies promptly.","dept":"Finance","finImpact":108163,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-06-19","repeat":false,"source":"Internal Audit Report"},{"id":"NGD-002","branch":"NGD","date":"2026-06-19","category":"Finance & Cash Controls","risk":"High","finding":"Payments processed without prior Branch Manager approval, contrary to approval procedures.","rootCause":"Approval process not consistently followed.","recommendation":"Require prior BM approval for all payments.","dept":"Finance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-06-19","repeat":false,"source":"Internal Audit Report"},{"id":"NGD-003","branch":"NGD","date":"2026-06-19","category":"Student Records","risk":"Medium","finding":"Student drop monitoring reports for the ongoing course not prepared by Course Coordinator as at 19/06/2026 despite reminders.","rootCause":"No monitoring/follow-up on retention reporting.","recommendation":"Timely drop reports with a regular monitoring process.","dept":"Academic","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-06-19","repeat":false,"source":"Internal Audit Report"},{"id":"NGD-004","branch":"NGD","date":"2026-06-19","category":"Finance & Cash Controls","risk":"High","finding":"A payment voucher approved by an unauthorized individual instead of the Branch Manager.","rootCause":"Approval procedure not followed.","recommendation":"Only BM or officially delegated approver may sign.","dept":"Finance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-06-19","repeat":false,"source":"Internal Audit Report"},{"id":"NGD-005","branch":"NGD","date":"2026-06-19","category":"Student Retention","risk":"Medium","finding":"22 of 171 O/L First Intake students dropped out — 13% of enrollment.","rootCause":"Insufficient attendance/engagement monitoring.","recommendation":"Regular monitoring, follow-ups, dropout-reason analysis.","dept":"Academic","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-06-19","repeat":false,"source":"Internal Audit Report"},{"id":"NGD-006","branch":"NGD","date":"2026-06-19","category":"Student Records","risk":"High","finding":"Physical register verification found a 2-student discrepancy vs Course Coordinator's reported dropout figures.","rootCause":"Delay/error updating drops in the manual report.","recommendation":"Timely updates; reconcile attendance vs reports.","dept":"Academic","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-06-19","repeat":false,"source":"Internal Audit Report"},{"id":"NGD-007","branch":"NGD","date":"2026-06-19","category":"Student Records","risk":"High","finding":"In an ongoing CL class, a present student was marked absent by the teacher.","rootCause":"Inaccurate attendance recording without verification.","recommendation":"Verify attendance before finalizing; supervisory review.","dept":"Academic","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-06-19","repeat":false,"source":"Internal Audit Report"},{"id":"NGD-008","branch":"NGD","date":"2026-06-19","category":"Finance & Cash Controls","risk":"Medium","finding":"January cash book not updated properly.","rootCause":"Untimely recording/review of transactions.","recommendation":"Regular updates reviewed by responsible officer.","dept":"Finance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-06-19","repeat":false,"source":"Internal Audit Report"},{"id":"NGD-009","branch":"NGD","date":"2026-06-19","category":"Facilities & Maintenance","risk":"Low","finding":"25 chairs in damaged condition.","rootCause":"No periodic inspections/maintenance.","recommendation":"Repair/replace; regular inspection programme.","dept":"Maintenance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-06-19","repeat":false,"source":"Internal Audit Report"},{"id":"NGD-010","branch":"NGD","date":"2026-06-19","category":"Customer Service","risk":"Medium","finding":"Google Maps still shows the previous branch location after relocation.","rootCause":"Online information not updated.","recommendation":"Update Maps and review online listings regularly.","dept":"Marketing","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-06-19","repeat":false,"source":"Internal Audit Report"},{"id":"NGD-011","branch":"NGD","date":"2026-06-19","category":"Finance & Cash Controls","risk":"Medium","finding":"Incorrect formulas linked in the cash book causing inaccurate calculations.","rootCause":"No review after formula changes.","recommendation":"Correct formulas; verification process; regular checks.","dept":"Finance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-06-19","repeat":false,"source":"Internal Audit Report"},{"id":"NGD-012","branch":"NGD","date":"2026-06-19","category":"Security & CCTV","risk":"High","finding":"Cashier area not adequately covered by CCTV.","rootCause":"Insufficient camera placement.","recommendation":"Install/reposition for full coverage; periodic reviews.","dept":"IT / Maintenance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-06-19","repeat":true,"source":"Internal Audit Report"},{"id":"KLT-001","branch":"KLT","date":"2026-06-22","category":"Finance & Cash Controls","risk":"Low","finding":"ONIMTA income vs deposit slips 31/12/2025–22/06/2026: net excess of Rs 3,500 identified.","rootCause":"Inadequate reconciliation and pre-deposit review.","recommendation":"Timely reconciliation; investigate variances; officer approval.","dept":"Finance","finImpact":3500,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-06-22","repeat":false,"source":"Internal Audit Report"},{"id":"KLT-002","branch":"KLT","date":"2026-06-22","category":"Student Retention","risk":"High","finding":"High dropout rate: 77 of 350 enrolled students (22%) discontinued during the review period.","rootCause":"Inadequate engagement; weak at-risk follow-up and retention practice.","recommendation":"Structured retention programme; monitor attendance/progress; analyze dropout reasons.","dept":"Academic","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-06-22","repeat":false,"source":"Internal Audit Report"},{"id":"KLT-003","branch":"KLT","date":"2026-06-22","category":"Fee Collection","risk":"High","finding":"Outstanding student fees across 1st–3rd intakes: Rs 1,439,000 as of audit date.","rootCause":"Weak follow-up on overdue payments.","recommendation":"Regular follow-ups; updated outstanding register; timely recovery.","dept":"Finance","finImpact":1439000,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-06-22","repeat":false,"source":"Internal Audit Report"},{"id":"KLT-004","branch":"KLT","date":"2026-06-22","category":"Orientation-Drop Recovery","risk":"High","finding":"Orientation-drop student arrears across 1st–3rd intakes: Rs 1,845,000.","rootCause":"No timely recovery process for orientation-drop fees.","recommendation":"Separate register; regular follow-ups; recover or write off per policy.","dept":"Finance","finImpact":1845000,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-06-22","repeat":false,"source":"Internal Audit Report"},{"id":"KLT-005","branch":"KLT","date":"2026-06-22","category":"Student Records","risk":"Medium","finding":"Course Coordinator's student registers incorrect — already-dropped students still recorded.","rootCause":"Inadequate monitoring; untimely register updates.","recommendation":"Prompt accurate updates; periodic BM/Principal review.","dept":"Academic","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-06-22","repeat":false,"source":"Internal Audit Report"},{"id":"KLT-006","branch":"KLT","date":"2026-06-22","category":"Staff & HR","risk":"Medium","finding":"Survey of 10 staff: 3 office staff dissatisfied with salary levels.","rootCause":"Perceived low/unfair salary.","recommendation":"Salary review; clear structure and increments.","dept":"HR","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-06-22","repeat":true,"source":"Internal Audit Report"},{"id":"KLT-007","branch":"KLT","date":"2026-06-22","category":"Security & CCTV","risk":"High","finding":"CCTV camera in the cashier area not functioning during the audit.","rootCause":"Inadequate CCTV maintenance/monitoring.","recommendation":"Repair/replace immediately; preventive maintenance.","dept":"IT / Maintenance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-06-22","repeat":true,"source":"Internal Audit Report"},{"id":"KLT-008","branch":"KLT","date":"2026-06-22","category":"Facilities & Maintenance","risk":"Low","finding":"19 chairs damaged requiring repair or replacement.","rootCause":"Wear and tear without timely repair.","recommendation":"Repair/replace; periodic inspections.","dept":"Maintenance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-06-22","repeat":false,"source":"Internal Audit Report"},{"id":"GMP-001","branch":"GMP","date":"2026-03-31","category":"Finance & Cash Controls","risk":"High","finding":"Ongoing cash inquiry: daily Onimta/Kids/WST income vs deposit-slip reconciliation (Jan–Mar 2026) shows recurring differences, delayed deposits of 'rejected' amounts, and income added to the system on later dates.","rootCause":"Cash acceptance/'rejection' practices and delayed system posting created daily deposit mismatches.","recommendation":"Complete the inquiry; reconstruct daily reconciliation; eliminate the rejected-cash practice; enforce same-day recording and banking.","dept":"Finance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-03-31","repeat":false,"source":"Internal Audit Report"},{"id":"GMP-002","branch":"GMP","date":"2026-03-31","category":"Documentation & Compliance","risk":"High","finding":"Duplicate receipt prints and cancelled receipts identified in Payment Detail Reports during inquiry sampling (e.g. 05/01, 12/01, 14/01, 21/02, 28/02, 09/03 2026).","rootCause":"Weak receipt controls in the payment system.","recommendation":"Review all duplicate/cancelled receipts against banked amounts; strengthen receipt controls.","dept":"Finance","finImpact":0,"owner":"","targetDate":"","status":"Open","escalation":0,"evidence":"","mgmtComment":"","auditorComment":"","updated":"2026-03-31","repeat":false,"source":"Internal Audit Report"}],"finance":{"recon":[{"branch":"GLL","label":"Undeposited/bulk (Annex 02)","variance":760000,"note":"Rs 715,000 bulk without matching slips + Rs 45,000 short deposits"},{"branch":"BDW","label":"Kids income undeposited","variance":297210,"note":"Not banked since 18/04/2026"},{"branch":"BDW","label":"Missing cash in hand","variance":34350,"note":"Recorded in cash book, not deposited, not physically available"},{"branch":"PLN","label":"Jan 2026 deposit shortfall","variance":212500,"note":"01/01–24/01/2026, former Accounts Assistant tenure"},{"branch":"NGD","label":"Cash shortage","variance":108163,"note":"01/01–19/06/2026 Onimta vs deposit slips"},{"branch":"NGB","label":"Cash book net variance","variance":2750,"note":"Jan–May 2026; daily swings up to ±407,500"},{"branch":"KLT","label":"Net deposit excess","variance":-3500,"note":"31/12/2025–22/06/2026"},{"branch":"NTB","label":"Outstanding report overstatement","variance":569150,"note":"System 1,591,250 vs manual 1,015,100"}],"receivables":[{"branch":"PLN","completedCourse":1797500,"orientationDrop":1370000,"total":3167500,"asAt":"2026-06-12"},{"branch":"KLT","completedCourse":1439000,"orientationDrop":1845000,"total":3284000,"asAt":"2026-06-22"},{"branch":"NTB","completedCourse":1015100,"orientationDrop":0,"total":1015100,"asAt":"2026-03-15","note":"Per manual excel; system shows 1,591,250"}]},"students":[{"branch":"BDW","enrolled":229,"dropped":35,"classes":7,"asAt":"2026-05-15"},{"branch":"NGB","enrolled":349,"dropped":35,"classes":8,"asAt":"2026-05-25"},{"branch":"PLN","enrolled":172,"dropped":20,"classes":null,"asAt":"2026-06-12"},{"branch":"NGD","enrolled":171,"dropped":22,"classes":null,"asAt":"2026-06-19","note":"O/L First Intake"},{"branch":"KLT","enrolled":350,"dropped":77,"classes":null,"asAt":"2026-06-22"},{"branch":"NTB","enrolled":269,"dropped":5,"classes":null,"asAt":"2026-03-15","note":"School section; 5 pending drop updates"}],"hr":[{"branch":"KDY","surveyed":null,"dissatisfied":4,"detail":"4 teachers — salary & benefits"},{"branch":"BDW","surveyed":13,"dissatisfied":5,"detail":"3 teachers + 2 office staff"},{"branch":"NGB","surveyed":15,"dissatisfied":11,"detail":"7 teachers + 4 office staff"},{"branch":"PLN","surveyed":7,"dissatisfied":1,"detail":"1 office staff"},{"branch":"KLT","surveyed":10,"dissatisfied":3,"detail":"3 office staff"}],"facilities":[{"branch":"NTB","item":"CCTV — School","total":49,"working":36,"type":"cctv"},{"branch":"NTB","item":"CCTV — 50-Day Camp","total":32,"working":23,"type":"cctv"},{"branch":"NTB","item":"Fire extinguishers — School","total":10,"working":0,"type":"fire","note":"4 expired, 6 illegible; all past service period"},{"branch":"NTB","item":"Fire extinguishers — 50-Day Camp","total":7,"working":0,"type":"fire","note":"All past valid service period"},{"branch":"MTR","item":"CCTV","total":0,"working":0,"type":"cctv","note":"None installed"},{"branch":"MTR","item":"Fire extinguishers","total":0,"working":0,"type":"fire","note":"None installed"},{"branch":"GLL","item":"CCTV — cashier area","total":0,"working":0,"type":"cctv","note":"No coverage of cash handling"},{"branch":"GLL","item":"Fire extinguishers","total":0,"working":0,"type":"fire","note":"None installed"},{"branch":"KBG","item":"CCTV — IT Lab","total":0,"working":0,"type":"cctv","note":"No coverage inside IT Lab"},{"branch":"KBG","item":"Fire extinguishers","total":null,"working":0,"type":"fire","note":"Several expired / unserviceable"},{"branch":"KRN","item":"CCTV — classrooms","total":null,"working":null,"type":"cctv","note":"3 classrooms without coverage"},{"branch":"KRN","item":"Fire extinguishers","total":0,"working":0,"type":"fire","note":"None installed"},{"branch":"KDY","item":"CCTV","total":0,"working":0,"type":"cctv","note":"No system installed"},{"branch":"KDY","item":"Fire extinguishers","total":0,"working":0,"type":"fire","note":"None installed"},{"branch":"KDY","item":"Air conditioners","total":25,"working":18,"type":"asset","note":"Power supply limited to 60A"},{"branch":"BDW","item":"CCTV","total":6,"working":0,"type":"cctv","note":"All non-operational"},{"branch":"BDW","item":"Fire extinguishers","total":0,"working":0,"type":"fire","note":"None installed"},{"branch":"NGB","item":"Chairs","total":316,"working":290,"type":"asset","note":"26 damaged"},{"branch":"NGB","item":"Air conditioners","total":25,"working":18,"type":"asset","note":"3 faulty + 4 out of order"},{"branch":"PLN","item":"CCTV — cashier area","total":null,"working":null,"type":"cctv","note":"Inadequate coverage"},{"branch":"NGD","item":"CCTV — cashier area","total":null,"working":null,"type":"cctv","note":"Inadequate coverage"},{"branch":"NGD","item":"Chairs","total":null,"working":null,"type":"asset","note":"25 damaged"},{"branch":"KLT","item":"CCTV — cashier area","total":1,"working":0,"type":"cctv","note":"Cashier camera not functioning"},{"branch":"KLT","item":"Chairs","total":null,"working":null,"type":"asset","note":"19 damaged"}],"meta":{"generated":"2026-07-03","source":"BWEA Internal Audit Division reports — Audit Reports folder (12 branches)","currency":"LKR"}};
+/* ================= CORE ================= */
+const LKR = n => (n<0?'−':'')+'Rs '+Math.abs(Math.round(n)).toLocaleString('en-LK');
+const LKRs = n => { const a=Math.abs(n); const s=a>=1e6?(a/1e6).toFixed(2)+'M':a>=1e3?(a/1e3).toFixed(0)+'K':a.toFixed(0); return (n<0?'−':'')+'Rs '+s; };
+const pct = n => n==null?'—':(Math.round(n*10)/10)+'%';
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today = () => new Date().toISOString().slice(0,10);
+const daysBetween=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5);
+
+const Store = {
+ KEY:'bwea_ctrl_v1', data:null,
+ load(){ try{ const raw=localStorage.getItem(this.KEY); if(raw){ this.data=JSON.parse(raw); if(this.data._v===SEED_V){return;} } }catch(e){}
+   this.data=structuredClone(SEED); this.data._v=SEED_V; this.migrate(); this.save(); },
+ migrate(){ const d=this.data;
+   d.branches.forEach(b=>{ Object.assign(b,{ code:b.code||('BW-'+b.id), address:b.address||'', principal:b.principal||'', finOfficer:b.finOfficer||'', salesLead:b.salesLead||'', employees:b.employees??null, openDate:b.openDate||'', revTarget:b.revTarget??2500000, enrolTarget:b.enrolTarget??300, collectTarget:b.collectTarget??95, retentionTarget:b.retentionTarget??90 }); });
+   d.dailyFinance=d.dailyFinance||[]; d.sales=d.sales||[]; d.hrRecords=d.hrRecords||[]; d.trail=d.trail||[];
+   d.trail.push({ts:new Date().toISOString(),user:'System',role:'System',branch:'GROUP',entity:'Dataset',field:'seed',prev:'—',next:'Seeded from 12 branch audit reports',reason:'Initial load',approval:'Auto'}); },
+ save(){ localStorage.setItem(this.KEY,JSON.stringify(this.data)); },
+ log(entity,field,prev,next,reason,branch){ this.data.trail.push({ts:new Date().toISOString(),user:App.role.user,role:App.role.name,branch:branch||'GROUP',entity,field,prev:String(prev??'—'),next:String(next??'—'),reason:reason||'—',approval:App.role.perms.approve?'Approved':'Pending review'}); this.save(); }
+};
+
+const ROLES=[
+ {id:'chair', name:'Chairman / Director', user:'Chairman', perms:{all:true,approve:true,manageBranches:true,editFindings:true,editStudents:true,editFinance:true,editSales:true,editHR:true,viewHR:true,editFacilities:true}},
+ {id:'cxo', name:'CEO / COO / CFO', user:'Group CEO', perms:{approve:true,manageBranches:true,editFindings:false,editStudents:true,editFinance:true,editSales:true,editHR:false,viewHR:true,editFacilities:true}},
+ {id:'audit', name:'Internal Audit', user:'Head of Internal Audit', perms:{editFindings:true,viewHR:true,approve:false}},
+ {id:'regional', name:'Regional Manager', user:'Regional Manager – Western', region:'Western', perms:{editStudents:true,editSales:true,editFacilities:true}},
+ {id:'bm', name:'Branch Manager', user:'Branch Manager', perms:{editStudents:true,editSales:true,editFacilities:true,editFindingsStatus:true}},
+ {id:'finance', name:'Finance Team', user:'Finance Officer', perms:{editFinance:true}},
+ {id:'academic', name:'Academic Team', user:'Academic Coordinator', perms:{editStudents:true}},
+ {id:'sales', name:'Sales Team', user:'Admissions Lead', perms:{editSales:true}},
+ {id:'hr', name:'HR Team', user:'HR Manager', perms:{editHR:true,viewHR:true}},
+ {id:'it', name:'IT / Maintenance', user:'Facilities Officer', perms:{editFacilities:true}},
+ {id:'viewer', name:'Viewer (read-only)', user:'Viewer', perms:{}},
+];
+const PAGES={exec:'Executive Dashboard',branches:'Branch Management',audit:'Audit & Corrective Actions',students:'Students & Retention',finance:'Finance & Collections',sales:'Sales & Admissions',hr:'Staff & HR',facilities:'Security & Facilities',forecast:'Forecast & Scenarios',reports:'Reports & Export',trail:'Audit Trail'};
+const ROLE_PAGES={chair:Object.keys(PAGES),cxo:Object.keys(PAGES),audit:['exec','branches','audit','students','finance','facilities','reports','trail'],regional:['exec','branches','audit','students','finance','sales','facilities','reports'],bm:['exec','audit','students','finance','sales','facilities','reports'],finance:['exec','finance','audit','reports'],academic:['exec','students','audit','reports'],sales:['exec','sales','reports'],hr:['exec','hr','reports'],it:['exec','facilities','audit','reports'],viewer:['exec','audit','students','finance','facilities','reports']};
+
+const CATS=["Finance & Cash Controls","Student Retention","Academic Performance","Staff & HR","Sales & Admissions","Student Records","Fee Collection","Orientation-Drop Recovery","Security & CCTV","Facilities & Maintenance","Technology & Systems","Documentation & Compliance","Customer Service","Management Controls","Health & Safety"];
+const STATUSES=["Open","In Progress","Pending Approval","Resolved","Reopened"];
+const RISKC={High:'b-high',Medium:'b-med',Low:'b-low'};
+const STATC={"Open":"b-open","In Progress":"b-prog","Pending Approval":"b-pend","Resolved":"b-res","Reopened":"b-reop"};
+const PALETTE=['#c8102e','#d4a017','#2456c4','#1e8e4e','#6d3fc0','#0e7c86','#b4451f','#4a5578','#8c9440','#c2547f','#2b6cb0','#7a5230'];
+
+/* ---------- derived metrics ---------- */
+const D = {
+ branches(){ return Store.data.branches; },
+ branch(id){ return Store.data.branches.find(b=>b.id===id); },
+ inScope(id){ return App.scope.includes(id); },
+ findings(){ return Store.data.findings.filter(f=>this.inScope(f.branch)); },
+ byBranch(id){ return Store.data.findings.filter(f=>f.branch===id); },
+ counts(fs){ return {high:fs.filter(f=>f.risk==='High').length,med:fs.filter(f=>f.risk==='Medium').length,low:fs.filter(f=>f.risk==='Low').length,
+   open:fs.filter(f=>f.status!=='Resolved').length, openHigh:fs.filter(f=>f.risk==='High'&&f.status!=='Resolved').length,
+   overdue:fs.filter(f=>f.status!=='Resolved'&&f.targetDate&&f.targetDate<today()).length,
+   done:fs.filter(f=>f.status==='Resolved').length}; },
+ auditScore(id){ const c=this.counts(this.byBranch(id)); return Math.max(0,100-(c.high*6+c.med*3+c.low*1)); },
+ students(id){ return Store.data.students.find(s=>s.branch===id); },
+ dropRate(id){ const s=this.students(id); return s&&s.enrolled?100*s.dropped/s.enrolled:null; },
+ exposure(id){ return Store.data.finance.recon.filter(r=>r.branch===id).reduce((a,r)=>a+Math.abs(r.variance),0); },
+ receivable(id){ const r=Store.data.finance.receivables.find(x=>x.branch===id); return r?r.total:0; },
+ light(id){ const b=this.branch(id); const c=this.counts(this.byBranch(id)); const dr=this.dropRate(id); const dTar=100-b.retentionTarget; const ex=this.exposure(id);
+   if(b.status==='Under Review'||c.openHigh>=5||ex>500000||(dr!=null&&dr>2*dTar)) return 'r';
+   if(c.openHigh>=1||(dr!=null&&dr>dTar)||ex>0||c.overdue>0) return 'y'; return 'g'; },
+ lightLabel:{g:'On track',y:'Attention',r:'Critical'},
+};
+
+/* ---------- app shell ---------- */
+const App = {
+ role:ROLES[0], scope:[], page:'exec', charts:{},
+ init(){ Store.load(); this.scope=Store.data.branches.map(b=>b.id);
+  const rs=document.getElementById('sel-role'); rs.innerHTML=ROLES.map(r=>`<option value="${r.id}">${r.name}</option>`).join('');
+  this.buildScope(); this.bindNav(); this.applyRole(); this.go(location.hash.replace('#','')||'exec'); },
+ buildScope(){ const s=document.getElementById('sel-scope'); const regions=[...new Set(Store.data.branches.map(b=>b.region))];
+  s.innerHTML=`<option value="ALL">All branches (group)</option><optgroup label="Regions">${regions.map(r=>`<option value="R:${esc(r)}">${esc(r)}</option>`).join('')}</optgroup><optgroup label="Branches">${Store.data.branches.map(b=>`<option value="B:${b.id}">${esc(b.name)}</option>`).join('')}</optgroup><option value="MULTI">Custom multi-select…</option>`; },
+ setScope(v){ if(v==='ALL'){this.scope=Store.data.branches.map(b=>b.id);}
+  else if(v.startsWith('R:')){const r=v.slice(2);this.scope=Store.data.branches.filter(b=>b.region===r).map(b=>b.id);}
+  else if(v.startsWith('B:')){this.scope=[v.slice(2)];}
+  else if(v==='MULTI'){ Modal.open(`<h3>Select branches</h3><div style="columns:2;gap:10px">${Store.data.branches.map(b=>`<label style="display:flex;gap:8px;align-items:center;text-transform:none;font-size:13px;margin-bottom:8px;font-weight:500"><input type="checkbox" style="width:auto" value="${b.id}" ${this.scope.includes(b.id)?'checked':''} class="ms-b">${esc(b.name)}</label>`).join('')}</div><div class="m-foot"><button class="btn btn-o" onclick="Modal.close()">Cancel</button><button class="btn btn-p" onclick="App.applyMulti()">Apply</button></div>`); return; }
+  this.refresh(); },
+ applyMulti(){ const ids=[...document.querySelectorAll('.ms-b:checked')].map(i=>i.value); if(!ids.length){Toast.show('Select at least one branch','wrn');return;} this.scope=ids; Modal.close(); this.refresh(); },
+ setRole(id){ this.role=ROLES.find(r=>r.id===id); if(this.role.region){ this.scope=Store.data.branches.filter(b=>b.region.startsWith(this.role.region)).map(b=>b.id); document.getElementById('sel-scope').value='ALL'; } this.applyRole(); Toast.show(`Viewing as ${this.role.name} — interface and permissions adjusted`,'ok'); },
+ applyRole(){ const allowed=ROLE_PAGES[this.role.id];
+  document.querySelectorAll('#nav a').forEach(a=>{ a.style.display=allowed.includes(a.dataset.page)?'':'none'; });
+  document.querySelectorAll('[data-perm]').forEach(el=>{ const p=el.dataset.perm; el.disabled=!(this.role.perms.all||this.role.perms[p]); });
+  if(!allowed.includes(this.page)) this.go(allowed[0]); else this.refresh(); },
+ can(p){ return !!(this.role.perms.all||this.role.perms[p]); },
+ bindNav(){ document.querySelectorAll('#nav a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();this.go(a.dataset.page);document.getElementById('sidebar').classList.remove('open');})); },
+ go(p){ if(!PAGES[p])p='exec'; this.page=p; location.hash=p;
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('active',a.dataset.page===p));
+  document.getElementById('topbar-title').textContent=PAGES[p]; this.refresh(); },
+ refresh(){ document.getElementById('nav-cnt-audit').textContent=Store.data.findings.filter(f=>f.status!=='Resolved').length;
+  ({exec:ExecUI,branches:BranchUI,audit:AuditUI,students:StudentUI,finance:FinanceUI,sales:SalesUI,hr:HRUI,facilities:FacUI,forecast:ForecastUI,reports:ReportUI,trail:TrailUI})[this.page].render(); },
+ resetData(){ Modal.confirm('Reset demo data?','This restores the dashboard to the dataset extracted from the 12 audit reports. All edits made in this browser will be lost.',()=>{ localStorage.removeItem(Store.KEY); Store.load(); this.scope=Store.data.branches.map(b=>b.id); this.buildScope(); this.refresh(); Toast.show('Dataset restored from audit reports','ok'); }); },
+ chart(id,cfg){ if(this.charts[id])this.charts[id].destroy(); const el=document.getElementById(id); if(!el)return; this.charts[id]=new Chart(el.getContext('2d'),cfg); }
+};
+
+const Toast={show(msg,cls='ok'){const t=document.createElement('div');t.className='toast '+cls;t.textContent=msg;document.getElementById('toasts').appendChild(t);setTimeout(()=>t.remove(),4200);}};
+const Modal={
+ open(html,wide){ const b=document.getElementById('modal-box'); b.className='modal'+(wide?' wide':''); b.innerHTML=html; document.getElementById('modal-bg').classList.add('open'); },
+ close(){ document.getElementById('modal-bg').classList.remove('open'); },
+ confirm(title,msg,fn){ this._fn=fn; this.open(`<h3>${esc(title)}</h3><p style="font-size:13px;color:var(--mut)">${esc(msg)}</p><div class="m-foot"><button class="btn btn-o" onclick="Modal.close()">Cancel</button><button class="btn btn-r" onclick="Modal._fn();Modal.close()">Confirm</button></div>`); }
+};
+const Exporter={
+ download(name,text){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'})); a.download=name; a.click(); },
+ toCSV(rows){ return rows.map(r=>r.map(c=>`"${String(c??'').replace(/"/g,'""')}"`).join(',')).join('\n'); },
+ csv(kind){ let rows,name;
+  if(kind==='findings'){ name='bwea_audit_findings.csv'; rows=[['ID','Branch','Audit date','Category','Risk','Finding','Root cause','Recommendation','Financial impact (LKR)','Department','Owner','Target date','Status','Escalation','Mgmt comment','Auditor comment','Last updated','Repeat']];
+    D.findings().forEach(f=>rows.push([f.id,D.branch(f.branch).name,f.date,f.category,f.risk,f.finding,f.rootCause,f.recommendation,f.finImpact,f.dept,f.owner,f.targetDate,f.status,f.escalation,f.mgmtComment,f.auditorComment,f.updated,f.repeat?'Yes':'No'])); }
+  if(kind==='trail'){ name='bwea_audit_trail.csv'; rows=[['Timestamp','User','Role','Branch','Entity','Field','Previous','New','Reason','Approval']]; Store.data.trail.forEach(t=>rows.push([t.ts,t.user,t.role,t.branch,t.entity,t.field,t.prev,t.next,t.reason,t.approval])); }
+  this.download(name,this.toCSV(rows)); Toast.show('CSV exported — opens in Excel','ok'); }
+};
+/* generic sortable table helper */
+function tableHTML(cols, rows, id){
+ return `<table data-tid="${id}"><thead><tr>${cols.map((c,i)=>`<th ${c.num?'class="num"':''} onclick="sortT('${id}',${i})">${c.h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td ${cols[i]&&cols[i].num?'class="num"':''}>${c}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${cols.length}"><div class="empty">No records in the current scope.</div></td></tr>`}</tbody></table>`;
+}
+const _sortState={};
+function sortT(id,col){ const t=document.querySelector(`table[data-tid="${id}"]`); if(!t)return; const tb=t.tBodies[0]; const rows=[...tb.rows]; if(rows.length<2)return;
+ const key=id+col; _sortState[key]=!_sortState[key]; const dir=_sortState[key]?1:-1;
+ rows.sort((a,b)=>{ const av=a.cells[col]?.innerText.trim()||'', bv=b.cells[col]?.innerText.trim()||'';
+  const an=parseFloat(av.replace(/[^0-9.\-−]/g,'').replace('−','-')), bn=parseFloat(bv.replace(/[^0-9.\-−]/g,'').replace('−','-'));
+  if(!isNaN(an)&&!isNaN(bn)) return (an-bn)*dir; return av.localeCompare(bv)*dir; });
+ rows.forEach(r=>tb.appendChild(r)); }
+function alertHTML(list){ if(!list.length) return '<div class="empty"><span class="big">✅</span>No alerts in the current scope.</div>';
+ return list.map(a=>`<div class="alert ${a.lvl}"><span class="aic">${a.lvl==='crit'?'⛔':a.lvl==='warn'?'⚠️':'ℹ️'}</span><div><b>${esc(a.t)}</b><small>${esc(a.d)}</small></div></div>`).join(''); }
+/* ================= ANOMALY ENGINE ================= */
+const Anomaly={
+ all(){ const A=[];
+  const fs=D.findings();
+  fs.filter(f=>f.risk==='High'&&!f.owner&&f.status!=='Resolved').forEach(f=>A.push({lvl:'crit',mod:'audit',t:`High-risk finding with no owner — ${D.branch(f.branch).name}`,d:`${f.id}: ${f.finding.slice(0,110)}…`}));
+  fs.filter(f=>f.risk==='High'&&f.status!=='Resolved'&&f.targetDate&&f.targetDate<today()).forEach(f=>A.push({lvl:'crit',mod:'audit',t:`Overdue high-risk action — ${D.branch(f.branch).name}`,d:`${f.id} target ${f.targetDate}: ${f.finding.slice(0,100)}…`}));
+  const rep={}; fs.filter(f=>f.repeat).forEach(f=>{(rep[f.category]=rep[f.category]||new Set()).add(f.branch)});
+  Object.entries(rep).filter(([,s])=>s.size>1).forEach(([c,s])=>A.push({lvl:'warn',mod:'audit',t:`Repeat finding pattern: ${c}`,d:`Same control weakness across ${s.size} branches (${[...s].map(b=>D.branch(b).name).join(', ')}) — indicates a group-level policy gap, not isolated lapses.`}));
+  // finance
+  Store.data.finance.recon.filter(r=>D.inScope(r.branch)).forEach(r=>{ const b=D.branch(r.branch).name;
+   if(Math.abs(r.variance)>=200000)A.push({lvl:'crit',mod:'fin',t:`${b}: ${r.label} — ${LKR(r.variance)}`,d:r.note});
+   else if(Math.abs(r.variance)>0)A.push({lvl:'warn',mod:'fin',t:`${b}: ${r.label} — ${LKR(r.variance)}`,d:r.note}); });
+  Store.data.finance.receivables.filter(r=>D.inScope(r.branch)).forEach(r=>{ if(r.orientationDrop>0)A.push({lvl:'warn',mod:'fin',t:`${D.branch(r.branch).name}: orientation-drop arrears ${LKR(r.orientationDrop)}`,d:`Fees due from students who dropped before orientation (as at ${r.asAt}). Requires recovery follow-up or write-off decision.`}); });
+  Store.data.dailyFinance.filter(e=>D.inScope(e.branch)).forEach(e=>{ const diff=e.income-e.deposit;
+   if(e.deposit===0&&e.income>0)A.push({lvl:'crit',mod:'fin',t:`${D.branch(e.branch).name}: cash income ${LKR(e.income)} on ${e.date} with no matching deposit`,d:'Entered via daily income form.'});
+   else if(Math.abs(diff)>5000)A.push({lvl:'warn',mod:'fin',t:`${D.branch(e.branch).name}: deposit mismatch ${LKR(diff)} on ${e.date}`,d:`Income ${LKR(e.income)} vs deposit ${LKR(e.deposit)} — beyond Rs 5,000 threshold.`}); });
+  // students
+  Store.data.students.filter(s=>D.inScope(s.branch)).forEach(s=>{ const b=D.branch(s.branch); const dr=100*s.dropped/s.enrolled; const tar=100-b.retentionTarget;
+   if(dr>tar)A.push({lvl:dr>2*tar?'crit':'warn',mod:'stu',t:`${b.name}: dropout ${pct(dr)} vs ${pct(tar)} target`,d:`${s.dropped} of ${s.enrolled} enrolled students left (as at ${s.asAt}).`}); });
+  fs.filter(f=>D.inScope(f.branch)&&f.category==='Student Records'&&f.status!=='Resolved').forEach(f=>A.push({lvl:'warn',mod:'stu',t:`${D.branch(f.branch).name}: register/system integrity issue`,d:f.finding.slice(0,130)+'…'}));
+  // facilities
+  Store.data.facilities.filter(x=>D.inScope(x.branch)).forEach(x=>{ const b=D.branch(x.branch).name;
+   if(x.type==='cctv'&&(x.working===0||/cashier/i.test(x.item)))A.push({lvl:'crit',mod:'fac',t:`${b}: ${x.item} — ${x.total===0?'no cameras installed':x.working===0&&x.total?'0 of '+x.total+' working':'coverage gap'}`,d:x.note||'CCTV gap in a security-sensitive location.'});
+   if(x.type==='fire')A.push({lvl:'crit',mod:'fac',t:`${b}: fire-safety non-compliance`,d:x.note||'Extinguishers missing or expired.'}); });
+  // sales
+  Store.data.sales.filter(s=>D.inScope(s.branch)&&s.status==='Follow-up'&&s.followUpDate&&s.followUpDate<today()).forEach(s=>A.push({lvl:'warn',mod:'sal',t:`${D.branch(s.branch).name}: overdue follow-up — ${s.name}`,d:`Due ${s.followUpDate}, source ${s.source}.`}));
+  return A; },
+ by(mod){ return this.all().filter(a=>a.mod===mod); }
+};
+
+/* ================= EXEC ================= */
+const ExecUI={
+ render(){ const bs=Store.data.branches.filter(b=>D.inScope(b.id)); const fs=D.findings(); const c=D.counts(fs);
+  const stu=Store.data.students.filter(s=>D.inScope(s.branch)); const enrolled=stu.reduce((a,s)=>a+s.enrolled,0), dropped=stu.reduce((a,s)=>a+s.dropped,0);
+  const recv=Store.data.finance.receivables.filter(r=>D.inScope(r.branch)); const outst=recv.reduce((a,r)=>a+r.total,0), orient=recv.reduce((a,r)=>a+r.orientationDrop,0);
+  const expo=bs.reduce((a,b)=>a+D.exposure(b.id),0);
+  const lights=bs.map(b=>D.light(b.id)); const red=lights.filter(l=>l==='r').length, yel=lights.filter(l=>l==='y').length;
+  const alerts=Anomaly.all();
+  document.getElementById('exec-kpis').innerHTML=[
+   {l:'Branches in scope',v:bs.length,s:`${bs.filter(b=>b.status==='Active').length} active · ${bs.filter(b=>b.status==='Under Review').length} under review`,c:'blue'},
+   {l:'Audit findings',v:fs.length,s:'from Internal Audit reports',c:'blue'},
+   {l:'High risk',v:c.high,c:'red',s:`${c.openHigh} still open`},
+   {l:'Medium / Low',v:c.med+' / '+c.low,c:'amber',s:'per risk grading'},
+   {l:'Open corrective actions',v:c.open,c:c.open?'amber':'green',s:`${c.overdue} overdue`},
+   {l:'Resolved',v:c.done,c:'green',s:pct(fs.length?100*c.done/fs.length:0)+' completion'},
+   {l:'Student population',v:enrolled.toLocaleString(),s:'audited branches',c:'blue'},
+   {l:'Group dropout rate',v:pct(enrolled?100*dropped/enrolled:null),c:'red',s:dropped+' students dropped'},
+   {l:'Outstanding fees',v:LKRs(outst),c:'red',s:'incl. orientation-drop arrears'},
+   {l:'Orientation-drop arrears',v:LKRs(orient),c:'amber',s:'pre-orientation dropouts'},
+   {l:'Cash-control exposure',v:LKRs(expo),c:'red',s:'audit-verified variances'},
+   {l:'Branch status',v:`${red}🔴 ${yel}🟡 ${lights.length-red-yel}🟢`,s:'traffic-light system',c:red?'red':yel?'amber':'green'},
+  ].map(k=>`<div class="kpi ${k.c||''}"><div class="l">${k.l}</div><div class="v">${k.v}</div><div class="s">${k.s||''}</div></div>`).join('');
+  document.getElementById('alert-count').textContent=alerts.length+' alerts';
+  document.getElementById('exec-alerts').innerHTML=alertHTML(alerts.slice(0,40));
+  // ranking
+  const rows=bs.map(b=>{ const bc=D.counts(D.byBranch(b.id)); const dr=D.dropRate(b.id); const score=D.auditScore(b.id); const l=D.light(b.id); const done=bc.done+bc.open?Math.round(100*bc.done/((bc.done+bc.open)||1)):0;
+   return {b,bc,dr,score,l,doneRate:Math.round(100*bc.done/((bc.high+bc.med+bc.low)||1))};})
+   .sort((a,x)=>x.score-a.score);
+  document.getElementById('exec-rank').innerHTML=tableHTML(
+   [{h:'#'},{h:'Branch'},{h:'Status'},{h:'Audit score',num:1},{h:'High',num:1},{h:'Med',num:1},{h:'Low',num:1},{h:'Dropout',num:1},{h:'Exposure (LKR)',num:1},{h:'Receivables',num:1},{h:'Actions done',num:1},{h:'Traffic light'}],
+   rows.map((r,i)=>[i+1,`<b class="lnk" onclick="BranchUI.profile('${r.b.id}')">${esc(r.b.name)}</b><br><small style="color:var(--mut)">${esc(r.b.region)}</small>`,
+    `<span class="badge ${r.b.status==='Active'?'b-res':r.b.status==='Under Review'?'b-med':'b-grey'}">${r.b.status}</span>`,
+    `<b>${r.score}</b>/100`,r.bc.high,r.bc.med,r.bc.low,r.dr==null?'—':pct(r.dr),
+    D.exposure(r.b.id)?LKRs(D.exposure(r.b.id)):'—',D.receivable(r.b.id)?LKRs(D.receivable(r.b.id)):'—',
+    `<div class="bar-bg"><div class="bar-fg" style="width:${r.doneRate}%;background:${r.doneRate>60?'var(--green)':r.doneRate>25?'var(--gold)':'var(--red)'}"></div></div><small>${r.doneRate}%</small>`,
+    `<span class="tl-pill ${r.l}"><span class="dot ${r.l}"></span>${D.lightLabel[r.l]}</span>`]),'rank');
+  // charts
+  const names=bs.map(b=>b.name);
+  App.chart('ch-findings',{type:'bar',data:{labels:names,datasets:[
+   {label:'High',data:bs.map(b=>D.counts(D.byBranch(b.id)).high),backgroundColor:'#c8102e'},
+   {label:'Medium',data:bs.map(b=>D.counts(D.byBranch(b.id)).med),backgroundColor:'#d4a017'},
+   {label:'Low',data:bs.map(b=>D.counts(D.byBranch(b.id)).low),backgroundColor:'#2456c4'}]},
+   options:{responsive:true,maintainAspectRatio:false,scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,beginAtZero:true,ticks:{precision:0}}},plugins:{legend:{position:'top',labels:{usePointStyle:true}}}}});
+  App.chart('ch-risk',{type:'doughnut',data:{labels:['High','Medium','Low'],datasets:[{data:[c.high,c.med,c.low],backgroundColor:['#c8102e','#d4a017','#2456c4'],borderWidth:2,borderColor:'#fff'}]},
+   options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'right',labels:{usePointStyle:true}}}}});
+  const catCount={}; fs.forEach(f=>catCount[f.category]=(catCount[f.category]||0)+1);
+  const cats=Object.entries(catCount).sort((a,b)=>b[1]-a[1]);
+  App.chart('ch-cat',{type:'bar',data:{labels:cats.map(x=>x[0]),datasets:[{data:cats.map(x=>x[1]),backgroundColor:cats.map((x,i)=>PALETTE[i%PALETTE.length]+'CC'),borderRadius:4}]},
+   options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,ticks:{precision:0}}}}});
+ }
+};
+
+/* ================= BRANCHES ================= */
+const BranchUI={
+ render(){ const bs=Store.data.branches;
+  document.getElementById('br-kpis').innerHTML=[
+   {l:'Total branches',v:bs.length,c:'blue'},{l:'Active',v:bs.filter(b=>b.status==='Active').length,c:'green'},
+   {l:'Under review',v:bs.filter(b=>b.status==='Under Review').length,c:'amber',s:'Gampaha cash inquiry ongoing'},
+   {l:'Inactive / closed',v:bs.filter(b=>['Inactive','Temporarily Closed'].includes(b.status)).length,c:'red'},
+   {l:'Regions',v:[...new Set(bs.map(b=>b.region))].length,c:'blue'}]
+   .map(k=>`<div class="kpi ${k.c}"><div class="l">${k.l}</div><div class="v">${k.v}</div><div class="s">${k.s||''}</div></div>`).join('');
+  document.getElementById('br-table').innerHTML=tableHTML(
+   [{h:'Code'},{h:'Branch'},{h:'Region'},{h:'Manager'},{h:'Students',num:1},{h:'Classrooms',num:1},{h:'Audit date'},{h:'Targets (Rev / Enrol / Coll / Ret)'},{h:'Status'},{h:'Light'},{h:''}],
+   bs.map(b=>[b.code,`<b class="lnk" onclick="BranchUI.profile('${b.id}')">${esc(b.name)}</b><br><small style="color:var(--mut)">${esc(b.type)}</small>`,esc(b.region),esc(b.mgr||'— unassigned'),
+    b.students||'—',b.classrooms||'—',b.auditDate,
+    `<small>${LKRs(b.revTarget)} / ${b.enrolTarget} / ${b.collectTarget}% / ${b.retentionTarget}%</small>`,
+    `<span class="badge ${b.status==='Active'?'b-res':b.status==='Under Review'?'b-med':'b-grey'}">${b.status}</span>`,
+    `<span class="dot ${D.light(b.id)}"></span>`,
+    `<span class="rowact no-print">${App.can('manageBranches')?`<button class="btn btn-o btn-sm" onclick="BranchUI.openForm('${b.id}')">Edit</button> <button class="btn btn-o btn-sm" onclick="BranchUI.toggle('${b.id}')">${b.status==='Active'?'Deactivate':'Activate'}</button>`:''}</span>`]),'br'); },
+ profile(id){ const b=D.branch(id); const fs=D.byBranch(id); const c=D.counts(fs); const s=D.students(id); const recv=Store.data.finance.receivables.find(r=>r.branch===id); const fac=Store.data.facilities.filter(f=>f.branch===id);
+  Modal.open(`<h3>${esc(b.name)} — branch profile</h3>
+   <div class="kpis" style="grid-template-columns:repeat(3,1fr)">
+    <div class="kpi"><div class="l">Audit score</div><div class="v">${D.auditScore(id)}</div><div class="s">of 100</div></div>
+    <div class="kpi red"><div class="l">Findings</div><div class="v">${fs.length}</div><div class="s">${c.high}H / ${c.med}M / ${c.low}L</div></div>
+    <div class="kpi ${D.light(id)==='g'?'green':D.light(id)==='y'?'amber':'red'}"><div class="l">Status</div><div class="v" style="font-size:15px">${D.lightLabel[D.light(id)]}</div><div class="s">${b.status}</div></div>
+   </div>
+   <table style="margin-bottom:10px"><tbody>
+    <tr><td style="color:var(--mut)">Region</td><td>${esc(b.region)}</td><td style="color:var(--mut)">Audit date</td><td>${b.auditDate}</td></tr>
+    <tr><td style="color:var(--mut)">Students / dropped</td><td>${s?`${s.enrolled} / ${s.dropped} (${pct(100*s.dropped/s.enrolled)})`:'not evidenced in audit'}</td><td style="color:var(--mut)">Cash exposure</td><td>${D.exposure(id)?LKR(D.exposure(id)):'—'}</td></tr>
+    <tr><td style="color:var(--mut)">Receivables</td><td>${recv?LKR(recv.total):'—'}</td><td style="color:var(--mut)">Orientation-drop</td><td>${recv&&recv.orientationDrop?LKR(recv.orientationDrop):'—'}</td></tr>
+   </tbody></table>
+   ${fac.length?`<b style="font-size:12px">Security & facilities verified:</b><ul style="font-size:12px;color:var(--mut);margin:6px 0 0 18px">${fac.map(f=>`<li>${esc(f.item)}: ${f.total===0?'none installed':f.working!=null&&f.total?f.working+' of '+f.total+' working':''} ${esc(f.note||'')}</li>`).join('')}</ul>`:''}
+   <div class="m-foot"><button class="btn btn-o" onclick="Modal.close()">Close</button><button class="btn btn-p" onclick="Modal.close();App.setScope('B:${id}');document.getElementById('sel-scope').value='B:${id}';App.go('audit')">Open branch audit view →</button></div>`,true); },
+ openForm(id){ const b=id?D.branch(id):{id:'',code:'',name:'',region:'',type:'Academy',status:'Active',mgr:'',principal:'',finOfficer:'',salesLead:'',address:'',employees:'',classrooms:'',students:'',openDate:'',auditDate:today(),revTarget:2500000,enrolTarget:300,collectTarget:95,retentionTarget:90,drops:0};
+  Modal.open(`<h3>${id?'Edit':'Add'} branch</h3><div class="frm">
+   <div><label>Branch name *</label><input id="bf-name" value="${esc(b.name)}"></div>
+   <div><label>Branch code</label><input id="bf-code" value="${esc(b.code)}" placeholder="auto"></div>
+   <div><label>Region / district *</label><input id="bf-region" value="${esc(b.region)}" list="regions"><datalist id="regions">${[...new Set(Store.data.branches.map(x=>x.region))].map(r=>`<option>${esc(r)}</option>`).join('')}</datalist></div>
+   <div><label>Type</label><select id="bf-type"><option${b.type==='Academy'?' selected':''}>Academy</option><option${b.type==='School & Academy'?' selected':''}>School &amp; Academy</option></select></div>
+   <div class="full"><label>Address</label><input id="bf-addr" value="${esc(b.address)}"></div>
+   <div><label>Branch manager</label><input id="bf-mgr" value="${esc(b.mgr)}"></div>
+   <div><label>Principal / academic head</label><input id="bf-prin" value="${esc(b.principal)}"></div>
+   <div><label>Finance officer</label><input id="bf-fin" value="${esc(b.finOfficer)}"></div>
+   <div><label>Sales / admissions lead</label><input id="bf-sales" value="${esc(b.salesLead)}"></div>
+   <div><label>Employees</label><input id="bf-emp" type="number" value="${b.employees??''}"></div>
+   <div><label>Classrooms</label><input id="bf-cls" type="number" value="${b.classrooms??''}"></div>
+   <div><label>Active students</label><input id="bf-stu" type="number" value="${b.students??''}"></div>
+   <div><label>Opening date</label><input id="bf-open" type="date" value="${b.openDate}"></div>
+   <div><label>Status</label><select id="bf-status">${['Active','Under Review','Temporarily Closed','Inactive'].map(s=>`<option${b.status===s?' selected':''}>${s}</option>`).join('')}</select></div>
+   <div><label>Last audit date</label><input id="bf-audit" type="date" value="${b.auditDate}"></div>
+   <div><label>Target revenue (LKR/mo)</label><input id="bf-rev" type="number" value="${b.revTarget}"></div>
+   <div><label>Target enrolments</label><input id="bf-enr" type="number" value="${b.enrolTarget}"></div>
+   <div><label>Target collection rate %</label><input id="bf-col" type="number" value="${b.collectTarget}"></div>
+   <div><label>Target retention rate %</label><input id="bf-ret" type="number" value="${b.retentionTarget}"></div>
+   <div class="full"><label>Reason for change *</label><input id="bf-reason" placeholder="Required for the audit trail"></div>
+  </div><div class="m-foot"><button class="btn btn-o" onclick="Modal.close()">Cancel</button><button class="btn btn-p" onclick="BranchUI.save('${id||''}')">Save branch</button></div>`,true); },
+ save(id){ const g=i=>document.getElementById(i).value.trim();
+  const name=g('bf-name'),region=g('bf-region'),reason=g('bf-reason');
+  if(!name||!region){Toast.show('Branch name and region are required','err');return;}
+  if(!reason){Toast.show('Please give a reason for the change (audit trail)','err');return;}
+  let b; if(id){b=D.branch(id); Store.log('Branch '+b.name,'profile',JSON.stringify({name:b.name,status:b.status,mgr:b.mgr,targets:[b.revTarget,b.enrolTarget,b.collectTarget,b.retentionTarget]}),'updated',reason,id);}
+  else{ const nid=name.replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase()+Math.floor(Math.random()*90+10); b={id:nid,drops:0}; Store.data.branches.push(b); Store.log('Branch '+name,'created','—',name,reason,nid); }
+  Object.assign(b,{name,code:g('bf-code')||('BW-'+b.id),region,type:g('bf-type'),address:g('bf-addr'),mgr:g('bf-mgr'),principal:g('bf-prin'),finOfficer:g('bf-fin'),salesLead:g('bf-sales'),
+   employees:+g('bf-emp')||null,classrooms:+g('bf-cls')||null,students:+g('bf-stu')||0,openDate:g('bf-open'),status:g('bf-status'),auditDate:g('bf-audit'),
+   revTarget:+g('bf-rev')||0,enrolTarget:+g('bf-enr')||0,collectTarget:+g('bf-col')||95,retentionTarget:+g('bf-ret')||90});
+  Store.save(); if(!id)App.scope.push(b.id); App.buildScope(); Modal.close(); App.refresh(); Toast.show('Branch saved','ok'); },
+ toggle(id){ const b=D.branch(id); const nxt=b.status==='Active'?'Inactive':'Active';
+  Modal.confirm(`${nxt==='Inactive'?'Deactivate':'Activate'} ${b.name}?`,`Status will change from "${b.status}" to "${nxt}". This is recorded in the audit trail.`,()=>{ Store.log('Branch '+b.name,'status',b.status,nxt,'Status toggled from Branch Management',id); b.status=nxt; Store.save(); App.refresh(); Toast.show(`${b.name} ${nxt.toLowerCase()}`,'ok'); }); }
+};
+
+/* ================= AUDIT ================= */
+const AuditUI={
+ render(){ const catSel=document.getElementById('f-cat'); if(catSel.options.length<=1){CATS.forEach(c=>catSel.insertAdjacentHTML('beforeend',`<option>${c}</option>`));}
+  const deptSel=document.getElementById('f-dept'); if(deptSel.options.length<=1){[...new Set(Store.data.findings.map(f=>f.dept))].sort().forEach(d=>deptSel.insertAdjacentHTML('beforeend',`<option>${esc(d)}</option>`));}
+  const v=i=>document.getElementById(i).value; const q=v('f-q').toLowerCase(); const stale=+v('f-staledays')||60;
+  let fs=D.findings();
+  if(v('f-risk'))fs=fs.filter(f=>f.risk===v('f-risk'));
+  if(v('f-cat'))fs=fs.filter(f=>f.category===v('f-cat'));
+  if(v('f-status'))fs=fs.filter(f=>f.status===v('f-status'));
+  if(v('f-dept'))fs=fs.filter(f=>f.dept===v('f-dept'));
+  const flag=v('f-flag');
+  if(flag==='overdue')fs=fs.filter(f=>f.status!=='Resolved'&&f.targetDate&&f.targetDate<today());
+  if(flag==='unassigned-high')fs=fs.filter(f=>f.risk==='High'&&!f.owner&&f.status!=='Resolved');
+  if(flag==='repeat')fs=fs.filter(f=>f.repeat);
+  if(flag==='stale')fs=fs.filter(f=>f.status!=='Resolved'&&daysBetween(f.date,today())>stale);
+  if(q)fs=fs.filter(f=>(f.finding+f.rootCause+f.recommendation+f.id).toLowerCase().includes(q));
+  const all=D.findings(),c=D.counts(all);
+  document.getElementById('au-kpis').innerHTML=[
+   {l:'Findings in scope',v:all.length,c:'blue'},{l:'Open',v:c.open,c:'amber'},{l:'Open high-risk',v:c.openHigh,c:'red'},
+   {l:'Overdue actions',v:c.overdue,c:c.overdue?'red':'green'},
+   {l:'Unassigned high-risk',v:all.filter(f=>f.risk==='High'&&!f.owner&&f.status!=='Resolved').length,c:'red'},
+   {l:'Repeat findings',v:all.filter(f=>f.repeat).length,c:'amber',s:'same weakness, multiple branches'},
+   {l:'Resolved',v:c.done,c:'green'}]
+   .map(k=>`<div class="kpi ${k.c}"><div class="l">${k.l}</div><div class="v">${k.v}</div><div class="s">${k.s||''}</div></div>`).join('');
+  document.getElementById('au-count').textContent=fs.length+' shown';
+  const sevOrd={High:0,Medium:1,Low:2},stOrd={Open:0,Reopened:0,'In Progress':1,'Pending Approval':2,Resolved:3};
+  fs=[...fs].sort((a,b)=>stOrd[a.status]-stOrd[b.status]||sevOrd[a.risk]-sevOrd[b.risk]);
+  document.getElementById('au-table').innerHTML=tableHTML(
+   [{h:'ID'},{h:'Branch'},{h:'Risk'},{h:'Category'},{h:'Finding'},{h:'Fin. impact',num:1},{h:'Owner / dept'},{h:'Target'},{h:'Status'},{h:'Age',num:1},{h:''}],
+   fs.map(f=>{ const overdue=f.status!=='Resolved'&&f.targetDate&&f.targetDate<today(); const age=daysBetween(f.date,today());
+    return [`<b>${f.id}</b>${f.repeat?'<br><span class="badge b-med" title="Same weakness found in multiple branches">↺ repeat</span>':''}`,
+     esc(D.branch(f.branch).name),`<span class="badge ${RISKC[f.risk]}">${f.risk}</span>`,`<small>${esc(f.category)}</small>`,
+     `<span class="lnk" onclick="AuditUI.detail('${f.id}')">${esc(f.finding.slice(0,120))}${f.finding.length>120?'…':''}</span>`,
+     f.finImpact?LKRs(f.finImpact):'—',
+     f.owner?esc(f.owner)+`<br><small style="color:var(--mut)">${esc(f.dept)}</small>`:`<span class="badge ${f.risk==='High'&&f.status!=='Resolved'?'b-high':'b-grey'}">unassigned</span><br><small style="color:var(--mut)">${esc(f.dept)}</small>`,
+     f.targetDate?(overdue?`<span style="color:var(--red);font-weight:700">${f.targetDate} ⚠</span>`:f.targetDate):'—',
+     `<span class="badge ${STATC[f.status]}">${f.status}</span>${f.escalation?'<br><small style="color:var(--red)">Esc. L'+f.escalation+'</small>':''}`,
+     age+'d',
+     `<span class="rowact no-print">${(App.can('editFindings')||App.can('editFindingsStatus'))?`<button class="btn btn-o btn-sm" onclick="AuditUI.detail('${f.id}')">Manage</button>`:''}</span>`];}),'au'); },
+ detail(id){ const f=Store.data.findings.find(x=>x.id===id); const canEdit=App.can('editFindings'), canStatus=canEdit||App.can('editFindingsStatus');
+  Modal.open(`<h3>${f.id} — ${esc(D.branch(f.branch).name)} <span class="badge ${RISKC[f.risk]}">${f.risk}</span> <span class="badge ${STATC[f.status]}">${f.status}</span></h3>
+   <p style="font-size:13px;margin-bottom:10px">${esc(f.finding)}</p>
+   <div class="frm">
+    <div class="full"><label>Root cause</label><div style="font-size:12.5px;color:var(--mut)">${esc(f.rootCause)}</div></div>
+    <div class="full"><label>Recommendation</label><div style="font-size:12.5px;color:var(--mut)">${esc(f.recommendation)}</div></div>
+    <div><label>Category</label><div style="font-size:12.5px">${esc(f.category)}</div></div>
+    <div><label>Financial impact</label><div style="font-size:12.5px">${f.finImpact?LKR(f.finImpact):'Not quantified'}</div></div>
+    <div><label>Action owner</label><input id="fd-owner" value="${esc(f.owner)}" ${canStatus?'':'disabled'} placeholder="Assign accountability…"></div>
+    <div><label>Target completion</label><input id="fd-target" type="date" value="${f.targetDate}" ${canStatus?'':'disabled'}></div>
+    <div><label>Status</label><select id="fd-status" ${canStatus?'':'disabled'}>${STATUSES.map(s=>`<option${f.status===s?' selected':''}>${s}</option>`).join('')}</select></div>
+    <div><label>Escalation level</label><select id="fd-esc" ${canStatus?'':'disabled'}><option value="0"${!f.escalation?' selected':''}>None</option><option value="1"${f.escalation==1?' selected':''}>L1 – Branch Manager</option><option value="2"${f.escalation==2?' selected':''}>L2 – Regional / Dept head</option><option value="3"${f.escalation==3?' selected':''}>L3 – Board / Chairman</option></select></div>
+    <div class="full"><label>Management comments</label><textarea id="fd-mgmt" rows="2" ${canStatus?'':'disabled'}>${esc(f.mgmtComment)}</textarea></div>
+    <div class="full"><label>Auditor verification comments</label><textarea id="fd-aud" rows="2" ${App.can('editFindings')?'':'disabled'}>${esc(f.auditorComment)}</textarea></div>
+    <div><label>Evidence attachment</label>${f.evidence?`<span class="badge b-res">📎 ${esc(f.evidence)}</span>`:`<button class="btn btn-o btn-sm" ${canStatus?'':'disabled'} onclick="document.getElementById('fd-evi').textContent='evidence_'+Date.now()+'.pdf (placeholder)'">📎 Upload placeholder</button>`}<span id="fd-evi" style="font-size:11px;color:var(--mut)"></span></div>
+    <div><label>Last updated</label><div style="font-size:12.5px">${f.updated}</div></div>
+    <div class="full"><label>Reason for change *</label><input id="fd-reason" placeholder="Required for the audit trail" ${canStatus?'':'disabled'}></div>
+   </div>
+   <div class="m-foot"><button class="btn btn-o" onclick="Modal.close()">Close</button>${canStatus?`<button class="btn btn-p" onclick="AuditUI.save('${f.id}')">Save changes</button>`:''}</div>`,true); },
+ save(id){ const f=Store.data.findings.find(x=>x.id===id); const g=i=>document.getElementById(i).value;
+  const reason=g('fd-reason').trim(); if(!reason){Toast.show('Reason for change is required','err');return;}
+  const nxt={owner:g('fd-owner').trim(),targetDate:g('fd-target'),status:g('fd-status'),escalation:+g('fd-esc'),mgmtComment:g('fd-mgmt'),auditorComment:g('fd-aud')};
+  if(nxt.status==='Resolved'&&f.status!=='Resolved'&&!App.can('editFindings')&&!App.can('approve')){ nxt.status='Pending Approval'; Toast.show('Marked Pending Approval — auditor/director sign-off required to resolve','wrn'); }
+  const evi=document.getElementById('fd-evi').textContent; if(evi)f.evidence=evi;
+  ['owner','targetDate','status','escalation','mgmtComment','auditorComment'].forEach(k=>{ if(String(f[k])!==String(nxt[k])) Store.log('Finding '+f.id,k,f[k],nxt[k],reason,f.branch); });
+  Object.assign(f,nxt,{updated:today()}); Store.save(); Modal.close(); App.refresh(); Toast.show('Finding updated','ok'); },
+ openForm(){ Modal.open(`<h3>Add audit finding</h3><div class="frm">
+   <div><label>Branch *</label><select id="nf-branch">${Store.data.branches.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('')}</select></div>
+   <div><label>Audit date</label><input id="nf-date" type="date" value="${today()}"></div>
+   <div><label>Category</label><select id="nf-cat">${CATS.map(c=>`<option>${c}</option>`).join('')}</select></div>
+   <div><label>Risk level</label><select id="nf-risk"><option>High</option><option>Medium</option><option>Low</option></select></div>
+   <div class="full"><label>Finding description *</label><textarea id="nf-desc" rows="3"></textarea></div>
+   <div class="full"><label>Root cause</label><textarea id="nf-root" rows="2"></textarea></div>
+   <div class="full"><label>Recommendation</label><textarea id="nf-rec" rows="2"></textarea></div>
+   <div><label>Financial impact (LKR)</label><input id="nf-fin" type="number" value="0"></div>
+   <div><label>Responsible department</label><input id="nf-dept" value="Finance"></div>
+   <div><label>Action owner</label><input id="nf-owner"></div>
+   <div><label>Target completion</label><input id="nf-target" type="date"></div>
+  </div><div class="m-foot"><button class="btn btn-o" onclick="Modal.close()">Cancel</button><button class="btn btn-p" onclick="AuditUI.create()">Add finding</button></div>`,true); },
+ create(){ const g=i=>document.getElementById(i).value; const br=g('nf-branch'),desc=g('nf-desc').trim();
+  if(!desc){Toast.show('Finding description is required','err');return;}
+  const n=Store.data.findings.filter(f=>f.branch===br).length+1; const id=`${br}-${String(n).padStart(3,'0')}`;
+  Store.data.findings.push({id,branch:br,date:g('nf-date'),category:g('nf-cat'),risk:g('nf-risk'),finding:desc,rootCause:g('nf-root'),recommendation:g('nf-rec'),dept:g('nf-dept'),finImpact:+g('nf-fin')||0,owner:g('nf-owner'),targetDate:g('nf-target'),status:'Open',escalation:0,evidence:'',mgmtComment:'',auditorComment:'',updated:today(),repeat:false,source:'Manually added'});
+  Store.log('Finding '+id,'created','—',g('nf-risk')+' / '+g('nf-cat'),'New finding recorded',br); Store.save(); Modal.close(); App.refresh(); Toast.show('Finding '+id+' added','ok'); }
+};
+/* ================= STUDENTS ================= */
+const StudentUI={
+ render(){ const stu=Store.data.students.filter(s=>D.inScope(s.branch));
+  const enrolled=stu.reduce((a,s)=>a+s.enrolled,0), dropped=stu.reduce((a,s)=>a+s.dropped,0);
+  const atRisk=stu.filter(s=>{const b=D.branch(s.branch);return 100*s.dropped/s.enrolled>(100-b.retentionTarget);}).reduce((a,s)=>a+(s.enrolled-s.dropped),0);
+  document.getElementById('st-kpis').innerHTML=[
+   {l:'Enrolled (audited)',v:enrolled.toLocaleString(),c:'blue',s:stu.length+' branches evidenced'},
+   {l:'Active',v:(enrolled-dropped).toLocaleString(),c:'green'},
+   {l:'Dropped',v:dropped,c:'red'},
+   {l:'Group dropout rate',v:pct(enrolled?100*dropped/enrolled:null),c:'red'},
+   {l:'Retention rate',v:pct(enrolled?100-100*dropped/enrolled:null),c:'amber',s:'vs 90% default target'},
+   {l:'Students in at-risk branches',v:atRisk.toLocaleString(),c:'amber',s:'branches above dropout target'}]
+   .map(k=>`<div class="kpi ${k.c}"><div class="l">${k.l}</div><div class="v">${k.v}</div><div class="s">${k.s||''}</div></div>`).join('');
+  // funnel
+  const fun=[['Enrolled',enrolled,'#2456c4'],['Active',enrolled-dropped,'#1e8e4e'],['At Risk',atRisk,'#d4a017'],['Dropped',dropped,'#c8102e']];
+  const mx=Math.max(...fun.map(f=>f[1]),1);
+  document.getElementById('st-funnel').innerHTML=fun.map(f=>`<div class="funnel-row"><div class="fl">${f[0]}</div><div class="fbar" style="width:${Math.max(8,100*f[1]/mx)}%;background:${f[2]}">${f[1].toLocaleString()}</div></div>`).join('');
+  // chart
+  App.chart('ch-drop',{type:'bar',data:{labels:stu.map(s=>D.branch(s.branch).name),datasets:[
+   {label:'Dropout %',data:stu.map(s=>+(100*s.dropped/s.enrolled).toFixed(1)),backgroundColor:stu.map(s=>{const t=100-D.branch(s.branch).retentionTarget;const r=100*s.dropped/s.enrolled;return r>2*t?'#c8102e':r>t?'#d4a017':'#1e8e4e';}),borderRadius:4},
+   {label:'Target %',data:stu.map(s=>100-D.branch(s.branch).retentionTarget),type:'line',borderColor:'#0d1b3e',borderDash:[6,4],pointRadius:0,borderWidth:2}]},
+   options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{usePointStyle:true}}},scales:{y:{beginAtZero:true,ticks:{callback:v=>v+'%'}}}}});
+  document.getElementById('st-table').innerHTML=tableHTML(
+   [{h:'Branch'},{h:'As at'},{h:'Enrolled',num:1},{h:'Dropped',num:1},{h:'Dropout %',num:1},{h:'Retention %',num:1},{h:'Target ret. %',num:1},{h:'Status'}],
+   stu.map(s=>{const b=D.branch(s.branch);const dr=100*s.dropped/s.enrolled;const t=100-b.retentionTarget;
+    return [`<b>${esc(b.name)}</b>${s.note?`<br><small style="color:var(--mut)">${esc(s.note)}</small>`:''}`,s.asAt,s.enrolled,s.dropped,pct(dr),pct(100-dr),b.retentionTarget+'%',
+     `<span class="tl-pill ${dr>2*t?'r':dr>t?'y':'g'}"><span class="dot ${dr>2*t?'r':dr>t?'y':'g'}"></span>${dr>2*t?'Critical':dr>t?'Above target':'On track'}</span>`];}),'st');
+  document.getElementById('st-anoms').innerHTML=alertHTML(Anomaly.by('stu')); },
+ openForm(){ Modal.open(`<h3>Enter branch student data</h3><div class="frm">
+   <div><label>Branch *</label><select id="sf-branch">${Store.data.branches.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('')}</select></div>
+   <div><label>As at date</label><input id="sf-date" type="date" value="${today()}"></div>
+   <div><label>Enrolled students *</label><input id="sf-enr" type="number" min="1"></div>
+   <div><label>Dropped students *</label><input id="sf-drop" type="number" min="0"></div>
+   <div class="full"><label>Note (intake / course)</label><input id="sf-note"></div>
+   <div class="full"><label>Reason for change *</label><input id="sf-reason" placeholder="Required for the audit trail"></div>
+  </div><div class="m-foot"><button class="btn btn-o" onclick="Modal.close()">Cancel</button><button class="btn btn-p" onclick="StudentUI.save()">Save</button></div>`); },
+ save(){ const g=i=>document.getElementById(i).value; const br=g('sf-branch'),enr=+g('sf-enr'),dr=+g('sf-drop'),reason=g('sf-reason').trim();
+  if(!enr||dr<0||dr>enr){Toast.show('Check enrolled/dropped values','err');return;} if(!reason){Toast.show('Reason required','err');return;}
+  const ex=Store.data.students.find(s=>s.branch===br);
+  if(ex){Store.log('Students '+D.branch(br).name,'enrolled/dropped',`${ex.enrolled}/${ex.dropped}`,`${enr}/${dr}`,reason,br);Object.assign(ex,{enrolled:enr,dropped:dr,asAt:g('sf-date'),note:g('sf-note')});}
+  else{Store.data.students.push({branch:br,enrolled:enr,dropped:dr,asAt:g('sf-date'),note:g('sf-note')});Store.log('Students '+D.branch(br).name,'created','—',`${enr} enrolled / ${dr} dropped`,reason,br);}
+  Store.save(); Modal.close(); App.refresh(); Toast.show('Student data saved','ok'); }
+};
+
+/* ================= FINANCE ================= */
+const FinanceUI={
+ render(){ const recon=Store.data.finance.recon.filter(r=>D.inScope(r.branch));
+  const recv=Store.data.finance.receivables.filter(r=>D.inScope(r.branch));
+  const expo=recon.reduce((a,r)=>a+Math.abs(r.variance),0);
+  const outst=recv.reduce((a,r)=>a+r.total,0), orient=recv.reduce((a,r)=>a+r.orientationDrop,0), course=recv.reduce((a,r)=>a+r.completedCourse,0);
+  const daily=Store.data.dailyFinance.filter(e=>D.inScope(e.branch));
+  document.getElementById('fi-kpis').innerHTML=[
+   {l:'Cash-control exposure',v:LKRs(expo),c:'red',s:'audit-verified variances'},
+   {l:'Outstanding fees',v:LKRs(outst),c:'red',s:'evidenced branches'},
+   {l:'Course-fee arrears',v:LKRs(course),c:'amber'},
+   {l:'Orientation-drop arrears',v:LKRs(orient),c:'amber'},
+   {l:'Recon exceptions',v:recon.length,c:'amber',s:'register entries'},
+   {l:'Daily entries logged',v:daily.length,c:'blue',s:'user-entered'}]
+   .map(k=>`<div class="kpi ${k.c}"><div class="l">${k.l}</div><div class="v">${k.v}</div><div class="s">${k.s||''}</div></div>`).join('');
+  const byB={}; recon.forEach(r=>byB[r.branch]=(byB[r.branch]||0)+Math.abs(r.variance));
+  const ents=Object.entries(byB).sort((a,b)=>b[1]-a[1]);
+  App.chart('ch-var',{type:'bar',data:{labels:ents.map(e=>D.branch(e[0]).name),datasets:[{data:ents.map(e=>e[1]),backgroundColor:ents.map(e=>e[1]>500000?'#c8102e':e[1]>100000?'#d4a017':'#2456c4'),borderRadius:4}]},
+   options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>LKR(c.parsed.x)}}},scales:{x:{ticks:{callback:v=>LKRs(v)}}}}});
+  App.chart('ch-recv',{type:'bar',data:{labels:recv.map(r=>D.branch(r.branch).name),datasets:[
+   {label:'Completed-course fees',data:recv.map(r=>r.completedCourse),backgroundColor:'#d4a017',borderRadius:4},
+   {label:'Orientation-drop arrears',data:recv.map(r=>r.orientationDrop),backgroundColor:'#c8102e',borderRadius:4}]},
+   options:{responsive:true,maintainAspectRatio:false,scales:{x:{stacked:true},y:{stacked:true,ticks:{callback:v=>LKRs(v)}}},plugins:{legend:{position:'top',labels:{usePointStyle:true}},tooltip:{callbacks:{label:c=>c.dataset.label+': '+LKR(c.parsed.y)}}}}});
+  document.getElementById('fi-var-table').innerHTML=tableHTML(
+   [{h:'Branch'},{h:'Exposure item'},{h:'Amount (LKR)',num:1},{h:'Evidence note'}],
+   recon.sort((a,b)=>Math.abs(b.variance)-Math.abs(a.variance)).map(r=>[`<b>${esc(D.branch(r.branch).name)}</b>`,esc(r.label),`<b style="color:${Math.abs(r.variance)>200000?'var(--red)':'inherit'}">${LKR(r.variance)}</b>`,`<small>${esc(r.note)}</small>`]),'fivar');
+  document.getElementById('fi-anoms').innerHTML=alertHTML(Anomaly.by('fin'));
+  document.getElementById('fi-daily-table').innerHTML=tableHTML(
+   [{h:'Date'},{h:'Branch'},{h:'Cash income',num:1},{h:'Bank deposit',num:1},{h:'Variance',num:1},{h:'Entered by'},{h:'Note'}],
+   daily.sort((a,b)=>b.date.localeCompare(a.date)).map(e=>{const d=e.income-e.deposit;
+    return [e.date,esc(D.branch(e.branch).name),LKR(e.income),LKR(e.deposit),`<b style="color:${d===0?'var(--green)':'var(--red)'}">${LKR(d)}</b>`,esc(e.by),esc(e.note||'')];}),'fidaily'); },
+ openForm(){ Modal.open(`<h3>Daily income &amp; deposit entry</h3><div class="frm">
+   <div><label>Branch *</label><select id="ff-branch">${Store.data.branches.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('')}</select></div>
+   <div><label>Date</label><input id="ff-date" type="date" value="${today()}"></div>
+   <div><label>Cash income (LKR) *</label><input id="ff-inc" type="number" min="0"></div>
+   <div><label>Bank deposit (LKR) *</label><input id="ff-dep" type="number" min="0"></div>
+   <div class="full"><label>Deposit slip ref / note</label><input id="ff-note" placeholder="Slip number, programme, remarks"></div>
+   <div class="full"><label>Reason / source *</label><input id="ff-reason" placeholder="Required for the audit trail"></div>
+  </div><div class="m-foot"><button class="btn btn-o" onclick="Modal.close()">Cancel</button><button class="btn btn-p" onclick="FinanceUI.save()">Save entry</button></div>`); },
+ save(){ const g=i=>document.getElementById(i).value; const inc=+g('ff-inc'),dep=+g('ff-dep'),reason=g('ff-reason').trim();
+  if(isNaN(inc)||isNaN(dep)||g('ff-inc')===''){Toast.show('Income and deposit are required','err');return;} if(!reason){Toast.show('Reason required','err');return;}
+  const doSave=()=>{ const e={branch:g('ff-branch'),date:g('ff-date'),income:inc,deposit:dep,note:g('ff-note'),by:App.role.user};
+   Store.data.dailyFinance.push(e); Store.log('Daily finance '+D.branch(e.branch).name,e.date,'—',`income ${LKR(inc)} / deposit ${LKR(dep)}`,reason,e.branch); Store.save(); Modal.close(); App.refresh();
+   if(inc!==dep)Toast.show('Saved — variance of '+LKR(inc-dep)+' flagged in anomaly alerts','wrn'); else Toast.show('Saved — income and deposit reconcile','ok'); };
+  if(Math.abs(inc-dep)>50000){ Modal.confirm('Large variance — confirm entry','Income vs deposit differ by '+LKR(inc-dep)+'. This is a high-risk entry and will be escalated in alerts. Proceed?',doSave); } else doSave(); }
+};
+
+/* ================= SALES ================= */
+const SalesUI={
+ render(){ const ss=Store.data.sales.filter(s=>D.inScope(s.branch));
+  const reg=ss.filter(s=>s.status==='Registered').length, lost=ss.filter(s=>s.status==='Lost').length;
+  const conv=ss.length?100*reg/ss.length:null;
+  document.getElementById('sa-kpis').innerHTML=[
+   {l:'Leads recorded',v:ss.length,c:'blue'},{l:'Registered',v:reg,c:'green'},
+   {l:'Conversion rate',v:conv==null?'—':pct(conv),c:conv==null?'blue':conv>=30?'green':'amber'},
+   {l:'Lost leads',v:lost,c:'red'},
+   {l:'Follow-ups due',v:ss.filter(s=>s.status==='Follow-up'&&s.followUpDate&&s.followUpDate<=today()).length,c:'amber'},
+   {l:'Est. revenue from registrations',v:LKRs(ss.filter(s=>s.status==='Registered').reduce((a,s)=>a+(+s.value||0),0)),c:'green'}]
+   .map(k=>`<div class="kpi ${k.c}"><div class="l">${k.l}</div><div class="v">${k.v}</div><div class="s">${k.s||''}</div></div>`).join('');
+  const stages=[['Leads',ss.length,'#2456c4'],['Contacted',ss.filter(s=>['Contacted','Follow-up','Appointment','Registered'].includes(s.status)).length,'#0e7c86'],['Follow-up',ss.filter(s=>['Follow-up','Appointment','Registered'].includes(s.status)).length,'#d4a017'],['Appointment',ss.filter(s=>['Appointment','Registered'].includes(s.status)).length,'#6d3fc0'],['Registered',reg,'#1e8e4e']];
+  const mx=Math.max(...stages.map(s=>s[1]),1);
+  document.getElementById('sa-funnel').innerHTML=ss.length?stages.map(f=>`<div class="funnel-row"><div class="fl">${f[0]}</div><div class="fbar" style="width:${Math.max(8,100*f[1]/mx)}%;background:${f[2]}">${f[1]}</div></div>`).join(''):
+   '<div class="empty"><span class="big">📋</span>No pipeline data yet. The audit reports did not include lead-level sales records —<br>use “Record lead / enquiry” to begin tracking the funnel honestly from zero.</div>';
+  const byB={}; ss.forEach(s=>{(byB[s.branch]=byB[s.branch]||{t:0,r:0}).t++; if(s.status==='Registered')byB[s.branch].r++;});
+  const ents=Object.entries(byB);
+  App.chart('ch-conv',{type:'bar',data:{labels:ents.map(e=>D.branch(e[0]).name),datasets:[{label:'Conversion %',data:ents.map(e=>+(100*e[1].r/e[1].t).toFixed(1)),backgroundColor:'#2456c4CC',borderRadius:4}]},
+   options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,max:100,ticks:{callback:v=>v+'%'}}}}});
+  document.getElementById('sa-table').innerHTML=tableHTML(
+   [{h:'Date'},{h:'Branch'},{h:'Prospect'},{h:'Source'},{h:'Course'},{h:'Owner'},{h:'Status'},{h:'Follow-up'},{h:'Value',num:1},{h:''}],
+   ss.sort((a,b)=>b.date.localeCompare(a.date)).map((s,i)=>[s.date,esc(D.branch(s.branch).name),esc(s.name),esc(s.source),esc(s.course),esc(s.owner||'—'),
+    `<span class="badge ${s.status==='Registered'?'b-res':s.status==='Lost'?'b-open':'b-prog'}">${s.status}</span>`,
+    s.followUpDate?(s.followUpDate<today()&&s.status==='Follow-up'?`<span style="color:var(--red);font-weight:700">${s.followUpDate} ⚠</span>`:s.followUpDate):'—',
+    s.value?LKRs(+s.value):'—',
+    `<span class="rowact no-print">${App.can('editSales')?`<button class="btn btn-o btn-sm" onclick="SalesUI.advance(${Store.data.sales.indexOf(s)})">Update</button>`:''}</span>`]),'sa');
+  document.getElementById('sa-anoms').innerHTML=alertHTML(Anomaly.by('sal')); },
+ openForm(){ Modal.open(`<h3>Record lead / enquiry</h3><div class="frm">
+   <div><label>Branch *</label><select id="lf-branch">${Store.data.branches.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('')}</select></div>
+   <div><label>Date</label><input id="lf-date" type="date" value="${today()}"></div>
+   <div><label>Prospect name *</label><input id="lf-name"></div>
+   <div><label>Lead source</label><select id="lf-source"><option>Walk-in</option><option>Phone enquiry</option><option>Facebook / social</option><option>Referral</option><option>Website</option><option>Re-enrolment</option><option>Other</option></select></div>
+   <div><label>Course interest</label><input id="lf-course" placeholder="e.g. Two Months / Weekend / Kids"></div>
+   <div><label>Sales owner</label><input id="lf-owner" value="${esc(App.role.user)}"></div>
+   <div><label>Status</label><select id="lf-status"><option>New</option><option>Contacted</option><option>Follow-up</option><option>Appointment</option><option>Registered</option><option>Lost</option></select></div>
+   <div><label>Follow-up date</label><input id="lf-fu" type="date"></div>
+   <div><label>Course value (LKR)</label><input id="lf-value" type="number" min="0"></div>
+  </div><div class="m-foot"><button class="btn btn-o" onclick="Modal.close()">Cancel</button><button class="btn btn-p" onclick="SalesUI.save()">Save lead</button></div>`); },
+ save(){ const g=i=>document.getElementById(i).value; if(!g('lf-name').trim()){Toast.show('Prospect name required','err');return;}
+  const s={branch:g('lf-branch'),date:g('lf-date'),name:g('lf-name').trim(),source:g('lf-source'),course:g('lf-course'),owner:g('lf-owner'),status:g('lf-status'),followUpDate:g('lf-fu'),value:g('lf-value')};
+  Store.data.sales.push(s); Store.log('Lead '+s.name,'created','—',s.status,'Lead recorded',s.branch); Store.save(); Modal.close(); App.refresh(); Toast.show('Lead saved','ok'); },
+ advance(ix){ const s=Store.data.sales[ix];
+  Modal.open(`<h3>Update lead — ${esc(s.name)}</h3><div class="frm">
+   <div><label>Status</label><select id="uf-status">${['New','Contacted','Follow-up','Appointment','Registered','Lost'].map(x=>`<option${s.status===x?' selected':''}>${x}</option>`).join('')}</select></div>
+   <div><label>Follow-up date</label><input id="uf-fu" type="date" value="${s.followUpDate||''}"></div>
+   <div class="full"><label>Reason / note *</label><input id="uf-reason"></div>
+  </div><div class="m-foot"><button class="btn btn-o" onclick="Modal.close()">Cancel</button><button class="btn btn-p" onclick="SalesUI.saveAdvance(${ix})">Save</button></div>`); },
+ saveAdvance(ix){ const s=Store.data.sales[ix]; const g=i=>document.getElementById(i).value; const reason=g('uf-reason').trim();
+  if(!reason){Toast.show('Reason required','err');return;}
+  Store.log('Lead '+s.name,'status',s.status,g('uf-status'),reason,s.branch); s.status=g('uf-status'); s.followUpDate=g('uf-fu'); Store.save(); Modal.close(); App.refresh(); Toast.show('Lead updated','ok'); }
+};
+
+/* ================= HR ================= */
+const HRUI={
+ render(){ const can=App.can('viewHR');
+  document.getElementById('hr-lock').innerHTML=can?'':`<div class="lock-note">🔒 Detailed staff records are restricted to HR, Directors and authorised senior management. Your current role (${esc(App.role.name)}) sees aggregate signals only.</div>`;
+  const hr=Store.data.hr.filter(h=>D.inScope(h.branch));
+  const surveyed=hr.reduce((a,h)=>a+(h.surveyed||0),0), diss=hr.reduce((a,h)=>a+h.dissatisfied,0);
+  const hrFinds=D.findings().filter(f=>f.category==='Staff & HR');
+  document.getElementById('hr-kpis').innerHTML=[
+   {l:'Staff surveyed (audits)',v:surveyed||'—',c:'blue',s:'where sample size reported'},
+   {l:'Salary dissatisfaction',v:diss,c:'red',s:'staff members flagged'},
+   {l:'HR findings',v:hrFinds.length,c:'amber',s:'from audit reports'},
+   {l:'Attendance-register gaps',v:hrFinds.filter(f=>/out.time|attendance register/i.test(f.finding)).length,c:'amber'},
+   {l:'Personnel-file issues',v:hrFinds.filter(f=>/personal file|mandatory documents/i.test(f.finding)).length,c:'amber'},
+   {l:'Salary actions logged',v:Store.data.hrRecords.length,c:'blue',s:'user-entered'}]
+   .map(k=>`<div class="kpi ${k.c}"><div class="l">${k.l}</div><div class="v">${k.v}</div><div class="s">${k.s||''}</div></div>`).join('');
+  App.chart('ch-hr',{type:'bar',data:{labels:hr.map(h=>D.branch(h.branch).name),datasets:[
+   {label:'Dissatisfied staff',data:hr.map(h=>h.dissatisfied),backgroundColor:'#c8102eCC',borderRadius:4},
+   {label:'Surveyed',data:hr.map(h=>h.surveyed||0),backgroundColor:'#2456c455',borderRadius:4}]},
+   options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{usePointStyle:true}}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+  document.getElementById('hr-findings').innerHTML=tableHTML(
+   [{h:'Branch'},{h:'Risk'},{h:'Finding'},{h:'Status'}],
+   hrFinds.map(f=>[esc(D.branch(f.branch).name),`<span class="badge ${RISKC[f.risk]}">${f.risk}</span>`,`<span class="lnk" onclick="AuditUI.detail('${f.id}')">${esc(f.finding.slice(0,110))}…</span>`,`<span class="badge ${STATC[f.status]}">${f.status}</span>`]),'hrf');
+  document.getElementById('hr-table').innerHTML= can? tableHTML(
+   [{h:'Date'},{h:'Branch'},{h:'Type'},{h:'Detail'},{h:'Status'},{h:'Owner'}],
+   Store.data.hrRecords.filter(r=>D.inScope(r.branch)).map(r=>[r.date,esc(D.branch(r.branch).name),esc(r.type),esc(r.detail),`<span class="badge ${r.status==='Completed'?'b-res':'b-prog'}">${r.status}</span>`,esc(r.owner)]),'hrr')
+   :'<div class="empty">🔒 Restricted to HR and Directors.</div>';
+  },
+ openForm(){ if(!App.can('editHR')){Toast.show('Your role cannot edit HR records','err');return;}
+  Modal.open(`<h3>Add HR record</h3><div class="frm">
+   <div><label>Branch</label><select id="hf-branch">${Store.data.branches.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('')}</select></div>
+   <div><label>Date</label><input id="hf-date" type="date" value="${today()}"></div>
+   <div><label>Type</label><select id="hf-type"><option>Salary review action</option><option>Performance review</option><option>Training</option><option>Recruitment</option><option>Feedback / grievance</option><option>Attendance action</option></select></div>
+   <div><label>Status</label><select id="hf-status"><option>Open</option><option>In progress</option><option>Completed</option></select></div>
+   <div class="full"><label>Detail *</label><textarea id="hf-detail" rows="2"></textarea></div>
+   <div class="full"><label>Owner</label><input id="hf-owner" value="${esc(App.role.user)}"></div>
+  </div><div class="m-foot"><button class="btn btn-o" onclick="Modal.close()">Cancel</button><button class="btn btn-p" onclick="HRUI.save()">Save</button></div>`); },
+ save(){ const g=i=>document.getElementById(i).value; if(!g('hf-detail').trim()){Toast.show('Detail required','err');return;}
+  const r={branch:g('hf-branch'),date:g('hf-date'),type:g('hf-type'),detail:g('hf-detail'),status:g('hf-status'),owner:g('hf-owner')};
+  Store.data.hrRecords.push(r); Store.log('HR record','created','—',r.type,'HR action logged',r.branch); Store.save(); Modal.close(); App.refresh(); Toast.show('HR record saved','ok'); }
+};
+
+/* ================= FACILITIES ================= */
+const FacUI={
+ render(){ const fac=Store.data.facilities.filter(f=>D.inScope(f.branch));
+  const cctv=fac.filter(f=>f.type==='cctv'), fire=fac.filter(f=>f.type==='fire');
+  const camsT=cctv.reduce((a,f)=>a+(f.total||0),0), camsW=cctv.reduce((a,f)=>a+(f.working||0),0);
+  const noCCTV=[...new Set(cctv.filter(f=>f.total===0).map(f=>f.branch))];
+  document.getElementById('fa-kpis').innerHTML=[
+   {l:'CCTV cameras verified',v:camsT,c:'blue',s:camsW+' working'},
+   {l:'Cameras down / missing',v:camsT-camsW,c:'red',s:noCCTV.length+' branches with none installed'},
+   {l:'Fire-safety failures',v:fire.length,c:'red',s:'missing or expired extinguishers'},
+   {l:'Cashier-area CCTV gaps',v:cctv.filter(f=>/cashier/i.test(f.item)).length,c:'red',s:'security-sensitive'},
+   {l:'Asset condition issues',v:fac.filter(f=>f.type==='asset').length,c:'amber',s:'chairs, AC units, etc.'}]
+   .map(k=>`<div class="kpi ${k.c}"><div class="l">${k.l}</div><div class="v">${k.v}</div><div class="s">${k.s||''}</div></div>`).join('');
+  const byB={}; cctv.forEach(f=>{const o=byB[f.branch]=byB[f.branch]||{t:0,w:0};o.t+=f.total||0;o.w+=f.working||0;});
+  const ents=Object.entries(byB).filter(e=>e[1].t>0);
+  App.chart('ch-cctv',{type:'bar',data:{labels:ents.map(e=>D.branch(e[0]).name),datasets:[
+   {label:'Working',data:ents.map(e=>e[1].w),backgroundColor:'#1e8e4e',borderRadius:3},
+   {label:'Not working',data:ents.map(e=>e[1].t-e[1].w),backgroundColor:'#c8102e',borderRadius:3}]},
+   options:{responsive:true,maintainAspectRatio:false,scales:{x:{stacked:true},y:{stacked:true,beginAtZero:true,ticks:{precision:0}}},plugins:{legend:{position:'top',labels:{usePointStyle:true}}}}});
+  document.getElementById('fa-anoms').innerHTML=alertHTML(Anomaly.by('fac').slice(0,25));
+  document.getElementById('fa-table').innerHTML=tableHTML(
+   [{h:'Branch'},{h:'Item'},{h:'Type'},{h:'Total',num:1},{h:'Working',num:1},{h:'Condition'},{h:'Note'}],
+   fac.map(f=>{const bad=f.type==='fire'||f.working===0||(f.total&&f.working<f.total);
+    return [`<b>${esc(D.branch(f.branch).name)}</b>`,esc(f.item),`<span class="badge ${f.type==='cctv'?'b-low':f.type==='fire'?'b-high':'b-grey'}">${f.type.toUpperCase()}</span>`,
+     f.total??'—',f.working??'—',
+     `<span class="tl-pill ${f.type==='fire'?'r':f.total===0?'r':f.working===f.total&&f.total>0?'g':bad?'y':'g'}"><span class="dot ${f.type==='fire'?'r':f.total===0?'r':f.working===f.total&&f.total>0?'g':bad?'y':'g'}"></span>${f.type==='fire'?'Non-compliant':f.total===0?'Missing':f.working===f.total&&f.total>0?'OK':'Degraded'}</span>`,
+     `<small>${esc(f.note||'')}</small>`];}),'fa'); },
+ openForm(){ Modal.open(`<h3>Log facility / security item</h3><div class="frm">
+   <div><label>Branch</label><select id="xf-branch">${Store.data.branches.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('')}</select></div>
+   <div><label>Type</label><select id="xf-type"><option value="cctv">CCTV</option><option value="fire">Fire safety</option><option value="asset">Asset / furniture</option></select></div>
+   <div class="full"><label>Item *</label><input id="xf-item" placeholder="e.g. CCTV — reception, Fire extinguishers — floor 2"></div>
+   <div><label>Total units</label><input id="xf-total" type="number" min="0"></div>
+   <div><label>Working units</label><input id="xf-work" type="number" min="0"></div>
+   <div class="full"><label>Note / evidence</label><input id="xf-note"></div>
+   <div class="full"><label>Reason *</label><input id="xf-reason" placeholder="Required for the audit trail"></div>
+  </div><div class="m-foot"><button class="btn btn-o" onclick="Modal.close()">Cancel</button><button class="btn btn-p" onclick="FacUI.save()">Save</button></div>`); },
+ save(){ const g=i=>document.getElementById(i).value; if(!g('xf-item').trim()){Toast.show('Item required','err');return;} if(!g('xf-reason').trim()){Toast.show('Reason required','err');return;}
+  const f={branch:g('xf-branch'),type:g('xf-type'),item:g('xf-item'),total:g('xf-total')===''?null:+g('xf-total'),working:g('xf-work')===''?null:+g('xf-work'),note:g('xf-note')};
+  Store.data.facilities.push(f); Store.log('Facility '+f.item,'created','—',`${f.working??'?'}/${f.total??'?'} working`,g('xf-reason'),f.branch); Store.save(); Modal.close(); App.refresh(); Toast.show('Item logged','ok'); }
+};
+/* ================= FORECAST ================= */
+const ForecastUI={
+ defaults:{growth:2,dropout:12.6,conv:30,collect:88,recovery:40,marketing:0,staffCost:0,feePerStudent:6000},
+ vals:null,
+ sliders:[
+  ['growth','Enrolment growth % / month',-5,10,.5,'%'],['dropout','Student dropout rate %',0,30,.5,'%'],
+  ['conv','Sales conversion rate %',5,80,1,'%'],['collect','Collection rate %',50,100,1,'%'],
+  ['recovery','Outstanding-fee recovery %',0,100,5,'%'],['marketing','Marketing investment change %',-50,100,5,'%'],
+  ['staffCost','Staffing / salary-review cost change %',-20,40,1,'%'],['feePerStudent','Avg fee per active student (Rs/mo)',3000,15000,250,'Rs'],
+ ],
+ reset(){ this.vals={...this.defaults}; this.render(); Toast.show('Levers reset to audited baseline','ok'); },
+ render(){ if(!this.vals)this.vals={...this.defaults};
+  document.getElementById('fc-sliders').innerHTML=this.sliders.map(([k,l,mn,mx,st,u])=>
+   `<div class="slider-row"><label>${l}</label><input type="range" min="${mn}" max="${mx}" step="${st}" value="${this.vals[k]}" oninput="ForecastUI.vals.${k}=+this.value;ForecastUI.render()"><span class="sv">${u==='Rs'?'Rs '+(+this.vals[k]).toLocaleString():this.vals[k]+u}</span></div>`).join('');
+  const base={students:1540-194, receivables:7466600, exposure:1987623};
+  const scen=(mult)=>{ const v=this.vals; let s=base.students; const rows=[]; let cum=0;
+   for(let m=1;m<=12;m++){ const g=(v.growth*mult.g)/100, d=(v.dropout*mult.d)/1200;
+    s=s*(1+g/1? g/1:0); s=Math.max(0,s*(1-d)); const rev=s*v.feePerStudent*(v.collect*mult.c)/100*(1+(v.marketing*mult.g)/1000);
+    cum+=rev; rows.push({m,students:Math.round(s),rev}); }
+   const rec=base.receivables*(v.recovery*mult.c)/100;
+   return {rows,cum,rec,endStudents:Math.round(s)}; };
+  const best=scen({g:1.4,d:.6,c:1.05}), exp=scen({g:1,d:1,c:1}), worst=scen({g:.4,d:1.5,c:.9});
+  const cap=x=>Math.min(x,100);
+  App.chart('ch-fc',{type:'line',data:{labels:exp.rows.map(r=>'M'+r.m),datasets:[
+   {label:'Best case',data:best.rows.map(r=>+(r.rev/1e6).toFixed(2)),borderColor:'#1e8e4e',backgroundColor:'#1e8e4e18',fill:true,tension:.3,pointRadius:2},
+   {label:'Expected',data:exp.rows.map(r=>+(r.rev/1e6).toFixed(2)),borderColor:'#2456c4',backgroundColor:'#2456c418',fill:true,tension:.3,pointRadius:2},
+   {label:'Worst case',data:worst.rows.map(r=>+(r.rev/1e6).toFixed(2)),borderColor:'#c8102e',backgroundColor:'#c8102e14',fill:true,tension:.3,pointRadius:2}]},
+   options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{usePointStyle:true}}},scales:{y:{ticks:{callback:v=>'Rs '+v+'M'}}}}});
+  const card=(t,sc,cls,col)=>`<div class="scen" style="border-top:4px solid ${col}"><h4>${t} <span class="tag-est">Estimate</span></h4>
+   <div class="sv2" style="color:${col}">${LKRs(sc.cum)}</div><small style="color:var(--mut)">12-month collected revenue</small>
+   <ul><li><span>Students at month 12</span><b>${sc.endStudents.toLocaleString()}</b></li>
+   <li><span>Arrears recovery</span><b>${LKRs(sc.rec)}</b></li>
+   <li><span>Dropout revenue risk</span><b>${LKRs(sc.rows[0].students*this.vals.feePerStudent*12*(this.vals.dropout/100))}</b></li>
+   <li><span>Residual cash-control exposure</span><b>${LKRs(base.exposure*(1-(this.vals.recovery/100)*0.5))}</b></li></ul></div>`;
+  document.getElementById('fc-scenarios').innerHTML=card('Best case',best,'g','#1e8e4e')+card('Expected case',exp,'y','#2456c4')+card('Worst case',worst,'r','#c8102e');
+  document.getElementById('fc-table').innerHTML=tableHTML(
+   [{h:'Month'},{h:'Active students (est.)',num:1},{h:'Monthly revenue (est.)',num:1},{h:'Cumulative',num:1}],
+   exp.rows.map((r,i)=>['Month '+r.m,r.students.toLocaleString(),LKR(r.rev),LKR(exp.rows.slice(0,i+1).reduce((a,x)=>a+x.rev,0))]),'fc'); }
+};
+
+/* ================= REPORTS ================= */
+const REPORT_TYPES=[
+ ['audit','Monthly audit & risk report'],['actions','Corrective-action progress report'],['retention','Student retention & dropout report'],
+ ['arrears','Fee arrears & orientation-drop recovery report'],['cash','Cash reconciliation exposure report'],['facilities','CCTV & maintenance compliance report'],
+ ['hr','Staff survey & HR findings report'],['compare','Branch comparison report'],['board','Board-level executive summary']];
+const ReportUI={ render(){ const t=document.getElementById('rp-type'); if(!t.options.length)t.innerHTML=REPORT_TYPES.map(r=>`<option value="${r[0]}">${r[1]}</option>`).join('');
+  const s=document.getElementById('rp-scope'); const regions=[...new Set(Store.data.branches.map(b=>b.region))];
+  s.innerHTML=`<option value="ALL">Whole group</option>${regions.map(r=>`<option value="R:${esc(r)}">${esc(r)}</option>`).join('')}${Store.data.branches.map(b=>`<option value="B:${b.id}">${esc(b.name)}</option>`).join('')}`; } };
+const Report={
+ _rows:null,_cols:null,
+ scopeIds(){ const v=document.getElementById('rp-scope').value; if(v==='ALL')return Store.data.branches.map(b=>b.id);
+  if(v.startsWith('R:'))return Store.data.branches.filter(b=>b.region===v.slice(2)).map(b=>b.id); return [v.slice(2)]; },
+ quick(type){ App.go('reports'); document.getElementById('rp-type').value=type; this.generate(); },
+ generate(){ const type=document.getElementById('rp-type').value; const ids=this.scopeIds(); const risk=document.getElementById('rp-risk').value;
+  const bn=id=>D.branch(id).name; const out=document.getElementById('rp-out');
+  let title='',cols=[],rows=[],pre='';
+  const fs=Store.data.findings.filter(f=>ids.includes(f.branch)&&(!risk||f.risk===risk));
+  if(type==='audit'){ title='Monthly Audit & Risk Report'; cols=['ID','Branch','Date','Category','Risk','Finding','Recommendation','Status'];
+   rows=fs.map(f=>[f.id,bn(f.branch),f.date,f.category,f.risk,f.finding,f.recommendation,f.status]); }
+  if(type==='actions'){ title='Corrective-Action Progress Report'; cols=['ID','Branch','Risk','Finding','Owner','Target','Status','Escalation','Mgmt comment'];
+   rows=fs.filter(f=>f.status!=='Resolved').map(f=>[f.id,bn(f.branch),f.risk,f.finding.slice(0,140),f.owner||'UNASSIGNED',f.targetDate||'—',f.status,f.escalation||'—',f.mgmtComment||'—']); }
+  if(type==='retention'){ title='Student Retention & Dropout Report'; cols=['Branch','As at','Enrolled','Dropped','Dropout %','Retention %','Target %','Position'];
+   rows=Store.data.students.filter(s=>ids.includes(s.branch)).map(s=>{const b=D.branch(s.branch);const dr=100*s.dropped/s.enrolled;const t=100-b.retentionTarget;
+    return [b.name,s.asAt,s.enrolled,s.dropped,pct(dr),pct(100-dr),b.retentionTarget+'%',dr>2*t?'CRITICAL':dr>t?'Above target':'On track'];}); }
+  if(type==='arrears'){ title='Fee Arrears & Orientation-Drop Recovery Report'; cols=['Branch','As at','Completed-course fees','Orientation-drop arrears','Total outstanding','Note'];
+   rows=Store.data.finance.receivables.filter(r=>ids.includes(r.branch)).map(r=>[bn(r.branch),r.asAt,LKR(r.completedCourse),LKR(r.orientationDrop),LKR(r.total),r.note||'']); }
+  if(type==='cash'){ title='Cash Reconciliation Exposure Report'; cols=['Branch','Exposure item','Amount (LKR)','Evidence note'];
+   rows=Store.data.finance.recon.filter(r=>ids.includes(r.branch)).map(r=>[bn(r.branch),r.label,LKR(r.variance),r.note]);
+   Store.data.dailyFinance.filter(e=>ids.includes(e.branch)&&e.income!==e.deposit).forEach(e=>rows.push([bn(e.branch),'Daily entry variance '+e.date,LKR(e.income-e.deposit),e.note||'User-entered'])); }
+  if(type==='facilities'){ title='CCTV & Maintenance Compliance Report'; cols=['Branch','Item','Type','Total','Working','Note'];
+   rows=Store.data.facilities.filter(f=>ids.includes(f.branch)).map(f=>[bn(f.branch),f.item,f.type.toUpperCase(),f.total??'—',f.working??'—',f.note||'']); }
+  if(type==='hr'){ title='Staff Survey & HR Findings Report'; cols=['Branch','Surveyed','Dissatisfied','Detail'];
+   rows=Store.data.hr.filter(h=>ids.includes(h.branch)).map(h=>[bn(h.branch),h.surveyed??'n/r',h.dissatisfied,h.detail]);
+   Store.data.findings.filter(f=>ids.includes(f.branch)&&f.category==='Staff & HR').forEach(f=>rows.push([bn(f.branch),'—','—','Finding '+f.id+': '+f.finding.slice(0,160)])); }
+  if(type==='compare'){ title='Branch Comparison Report'; cols=['Branch','Region','Audit score','High','Med','Low','Dropout %','Exposure','Receivables','Traffic light'];
+   rows=Store.data.branches.filter(b=>ids.includes(b.id)).map(b=>{const c=D.counts(D.byBranch(b.id));
+    return [b.name,b.region,D.auditScore(b.id)+'/100',c.high,c.med,c.low,D.dropRate(b.id)==null?'—':pct(D.dropRate(b.id)),D.exposure(b.id)?LKR(D.exposure(b.id)):'—',D.receivable(b.id)?LKR(D.receivable(b.id)):'—',D.lightLabel[D.light(b.id)]];}); }
+  if(type==='board'){ title='Board-Level Executive Summary';
+   const c=D.counts(fs); const stu=Store.data.students.filter(s=>ids.includes(s.branch));
+   const enr=stu.reduce((a,s)=>a+s.enrolled,0),drp=stu.reduce((a,s)=>a+s.dropped,0);
+   const recv=Store.data.finance.receivables.filter(r=>ids.includes(r.branch)).reduce((a,r)=>a+r.total,0);
+   const expo=ids.reduce((a,id)=>a+D.exposure(id),0);
+   const worst=Store.data.branches.filter(b=>ids.includes(b.id)).sort((a,b)=>D.auditScore(a.id)-D.auditScore(b.id)).slice(0,3);
+   const best=Store.data.branches.filter(b=>ids.includes(b.id)).sort((a,b)=>D.auditScore(b.id)-D.auditScore(a.id)).slice(0,3);
+   pre=`<div style="font-size:13px;line-height:1.7;margin-bottom:14px">
+    <p>The Internal Audit Division's branch reviews identified <b>${fs.length} findings</b> across ${ids.length} branch(es): <b style="color:var(--red)">${c.high} high</b>, ${c.med} medium and ${c.low} low risk. ${c.open} corrective actions remain open${c.overdue?`, of which <b style="color:var(--red)">${c.overdue} are overdue</b>`:''}.</p>
+    <p>Audited student data shows <b>${enr.toLocaleString()} enrolled</b> with <b>${drp} dropouts (${pct(enr?100*drp/enr:null)})</b>. Evidenced receivables stand at <b>${LKR(recv)}</b> including orientation-drop arrears, and audit-verified cash-control exposure totals <b>${LKR(expo)}</b> — including Bandarawela's undeposited Rs 297,210 kids-class income and Rs 34,350 unaccounted cash in hand, and Nugegoda's Rs 108,163 cash shortage. Gampaha remains under a cash-handling inquiry.</p>
+    <p>Systemic patterns across branches: cash banked in bulk instead of daily, income posted late to Onimta, student drops not updated in systems, absent or failed CCTV in cash-handling areas, missing or expired fire extinguishers, and no fixed-asset coding. These recur in enough branches to constitute <b>group-level policy gaps rather than isolated lapses</b>.</p>
+    <p><b>Weakest audit scores:</b> ${worst.map(b=>`${b.name} (${D.auditScore(b.id)})`).join(', ')}. <b>Strongest:</b> ${best.map(b=>`${b.name} (${D.auditScore(b.id)})`).join(', ')}.</p></div>`;
+   cols=['Branch','Audit score','High risk open','Exposure','Receivables','Dropout','Status'];
+   rows=Store.data.branches.filter(b=>ids.includes(b.id)).map(b=>{const cc=D.counts(D.byBranch(b.id));
+    return [b.name,D.auditScore(b.id)+'/100',cc.openHigh,D.exposure(b.id)?LKR(D.exposure(b.id)):'—',D.receivable(b.id)?LKR(D.receivable(b.id)):'—',D.dropRate(b.id)==null?'—':pct(D.dropRate(b.id)),D.lightLabel[D.light(b.id)]];}); }
+  this._rows=[cols,...rows]; this._title=title;
+  out.innerHTML=`<div style="border-bottom:2px solid var(--navy);padding-bottom:10px;margin-bottom:12px">
+   <div style="display:flex;justify-content:space-between;align-items:center"><div>
+   <h3 style="font-size:16px;color:var(--navy)">British Way English Academy — ${title}</h3>
+   <small style="color:var(--mut)">Scope: ${ids.length===Store.data.branches.length?'Whole group':ids.map(bn).join(', ')} · Generated ${new Date().toLocaleString()} · Prepared from Internal Audit Division reports</small></div>
+   <span class="tag-act">Actual data</span></div></div>${pre}
+   <div class="tbl-wrap">${tableHTML(cols.map(c=>({h:c})),rows.map(r=>r.map(x=>esc(String(x)))),'rp')}</div>
+   <div class="note">Report contains ${rows.length} rows. Use CSV/Excel export or Print/PDF above.</div>`;
+  Toast.show('Report generated','ok'); },
+ exportCSV(){ if(!this._rows){Toast.show('Generate a report first','wrn');return;} Exporter.download('bwea_'+(this._title||'report').toLowerCase().replace(/[^a-z]+/g,'_')+'.csv',Exporter.toCSV(this._rows)); Toast.show('CSV exported','ok'); }
+};
+
+/* ================= TRAIL ================= */
+const TrailUI={ render(){ const t=[...Store.data.trail].reverse();
+ document.getElementById('tr-table').innerHTML=tableHTML(
+  [{h:'Timestamp'},{h:'User'},{h:'Role'},{h:'Branch'},{h:'Entity'},{h:'Field'},{h:'Previous'},{h:'New'},{h:'Reason'},{h:'Approval'}],
+  t.map(x=>[x.ts.replace('T',' ').slice(0,19),esc(x.user),esc(x.role),esc(x.branch),esc(x.entity),esc(x.field),`<small>${esc(String(x.prev).slice(0,60))}</small>`,`<small>${esc(String(x.next).slice(0,60))}</small>`,`<small>${esc(x.reason)}</small>`,`<span class="badge ${x.approval==='Approved'||x.approval==='Auto'?'b-res':'b-pend'}">${x.approval}</span>`]),'tr'); } };
+
+window.addEventListener('DOMContentLoaded',()=>App.init());
+</script></body></html>
